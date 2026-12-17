@@ -25,7 +25,7 @@ jobs:
         with:
           # path: . # A localização da pasta raiz do seu projeto Astro dentro do seu repositório. (opcional)
           node-version: 24 # Astro 7 requires Node.js >=22.23.4.
-          package-manager: pnpm@latest # O gerenciador de pacotes usado para instalar as dependências e fazer a build do site. É automaticamente detectado a partir da sua lockfile. (opcional)
+          package-manager: pnpm@12.29.0 # O gerenciador de pacotes usado para instalar as dependências e fazer a build do site.
 
   deploy:
     needs: build
