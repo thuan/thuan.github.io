@@ -1,0 +1,42 @@
+---
+import { brands } from './brands.ts'
+import { withBase } from './url.ts'
+
+interface Props {
+  name: string
+  class?: string
+  /** Use the brand's own color instead of currentColor. */
+  colored?: boolean
+}
+
+const { name, class: className = 'size-full', colored = false } = Astro.props
+const brand = brands[name]
+const src = brand?.src ? withBase(brand.src) : ''
+---
+
+{brand?.path ? (
+  <svg
+    class={className}
+    viewBox={brand.viewBox ?? '0 0 24 24'}
+    fill={colored ? brand.hex : 'currentColor'}
+    aria-hidden="true"
+  >
+    <path d={brand.path} />
+  </svg>
+) : brand?.src ? (
+  <span
+    class:list={['block', className]}
+    style={`background-color: ${colored ? brand.hex : 'currentColor'}; mask: url("${src}") center / contain no-repeat; -webkit-mask: url("${src}") center / contain no-repeat;`}
+    aria-hidden="true"
+  />
+) : (
+  <span
+    class:list={[
+      'flex items-center justify-center font-mono text-sm font-semibold',
+      className,
+    ]}
+    aria-hidden="true"
+  >
+    {name.trim().charAt(0).toUpperCase() || '?'}
+  </span>
+)}

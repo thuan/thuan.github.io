@@ -1,35 +1,56 @@
 {
-  "name": "second-star",
+  "name": "thuan-portfolio",
+  "version": "1.0.0",
+  "description": "Thuan Nabuco's portfolio and journal, built with Astro and Terrazzo.",
+  "author": "Thuan Nabuco",
+  "license": "MIT",
+  "homepage": "https://thuan.github.io/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/thuan/thuan.github.io.git"
+  },
+  "bugs": "https://github.com/thuan/thuan.github.io/issues",
+  "keywords": [
+    "astro",
+    "withastro",
+    "astro-theme",
+    "astro-template",
+    "portfolio",
+    "blog",
+    "bento",
+    "tailwind"
+  ],
   "type": "module",
-  "version": "0.0.1",
+  "private": true,
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "test": "node --test tests/*.test.ts",
+    "format": "prettier -w . --cache",
+    "format:check": "prettier -c ."
+  },
+  "dependencies": {
+    "@astrojs/markdown-remark": "^7.3.10",
+    "@astrojs/mdx": "^8.1.6",
+    "@astrojs/sitemap": "^3.7.6",
+    "@tailwindcss/vite": "^4.3.5",
+    "astro": "^7.4.13",
+    "mermaid": "^11.17.2",
+    "sharp": "^0.35.5",
+    "tailwindcss": "^4.3.5"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@types/node": "^22.20.5",
+    "prettier": "^3.10.1",
+    "prettier-plugin-astro": "^1.1.2",
+    "prettier-plugin-tailwindcss": "^0.8.1",
+    "typescript": "^5.9.3"
+  },
   "engines": {
     "node": ">=22.23.4"
   },
-  "scripts": {
-    "dev": "astro dev",
-    "start": "astro dev",
-    "build": "astro check && astro build",
-    "preview": "astro preview",
-    "astro": "astro"
-  },
-  "dependencies": {
-    "@astrojs/check": "^0.9.12",
-    "@astrojs/markdown-remark": "^7.4.0",
-    "@astrojs/mdx": "^8.2.0",
-    "@astrojs/partytown": "^2.1.9",
-    "@astrojs/rss": "^4.0.20",
-    "@astrojs/sitemap": "^3.7.8",
-    "astro": "^7.5.2",
-    "sharp": "^0.33.5",
-    "tailwindcss": "^4.3.5",
-    "typescript": "^5.5.4",
-    "unist-util-visit": "^5.0.0"
-  },
-  "devDependencies": {
-    "@tailwindcss/vite": "^4.3.5",
-    "@tailwindcss/typography": "^0.5.14",
-    "prettier": "^3.3.3",
-    "prettier-plugin-astro": "^0.14.1",
-    "vite": "^8.4.2"
-  }
+  "packageManager": "pnpm@12.29.0"
 }

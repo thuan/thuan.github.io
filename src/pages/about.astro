@@ -1,49 +1,71 @@
 ---
-import BaseLayout from '../layouts/BaseLayout.astro';
+import { withBase } from '@terrazzo/ui'
+import { LocationMap, Shelf, StackFolders } from '@terrazzo/portfolio'
+import BaseLayout from '../layouts/BaseLayout.astro'
+import { PAGES } from '../config.ts'
+import { FOLDERS, INTRO, PLACES, SHELF } from '../data/about.ts'
 ---
 
-<BaseLayout title="About — Thuan Nabuco" description="About Thuan Nabuco, a software engineer focused on backend systems, product thinking, and execution for digital products." lang="en">
-  <section class="py-10 md:py-14">
-    <div class="grid gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:items-start">
-      <div class="lattice-card p-6 md:p-8">
-        <p class="lattice-label mb-4">About</p>
-        <h1 class="text-4xl font-black uppercase tracking-[-0.06em] text-stone-900">I build systems that are useful, reliable, and easy to trust.</h1>
-      </div>
+<BaseLayout title={PAGES.about.title} description={PAGES.about.description}>
+  <main class="about-page relative w-full" transition:animate="fade">
+    <section
+      class="mx-auto w-full max-w-6xl px-5 pt-16 pb-16 sm:pt-24 sm:pb-20"
+      aria-labelledby="about-heading"
+    >
+      <div class="grid items-start gap-12 md:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] md:gap-16 lg:gap-24">
+        <div class="mx-auto w-full max-w-[420px] md:sticky md:top-24 md:mx-0 md:max-w-none">
+          <figure class="portrait-frame">
+            <img
+              src={withBase(INTRO.portrait)}
+              alt={INTRO.portraitAlt}
+              width={560}
+              height={650}
+              loading="eager"
+              decoding="async"
+              class="portrait-ink anim-float w-full"
+            />
+          </figure>
+        </div>
 
-      <div class="space-y-6 text-base leading-8 text-stone-600">
-        <p>
-          I’m a software engineer working across backend systems, product thinking, and digital execution. I enjoy the part of engineering where technical decisions have real-world consequences: system boundaries, API design, performance, reliability, and product clarity.
-        </p>
-        <p>
-          My work sits between code and product. I like helping teams turn complexity into maintainable systems, and I care about the operational realities behind shipping software: observability, ownership, clear interfaces, and strong defaults.
-        </p>
-        <p>
-          I’m especially interested in roles where engineering depth, product thinking, and execution speed all matter. That is the space where the best software usually gets built.
-        </p>
-      </div>
-    </div>
-  </section>
+        <div>
+          <h1
+            id="about-heading"
+            class="text-[2.75rem] leading-[1.05] font-semibold tracking-[-0.03em] sm:text-6xl"
+          >
+            {INTRO.greeting}
+          </h1>
 
-  <section class="py-6 md:py-10">
-    <div class="grid gap-5 md:grid-cols-2">
-      <div class="lattice-card p-6">
-        <p class="lattice-label">Strengths</p>
-        <ul class="mt-4 space-y-2 text-sm leading-7 text-stone-600">
-          <li>• Backend systems and service architecture</li>
-          <li>• API design and product-oriented engineering</li>
-          <li>• Product thinking with execution discipline</li>
-          <li>• Systems clarity, maintainability, and performance</li>
-        </ul>
+          <div class="mt-10 space-y-7 sm:mt-12">
+            {INTRO.paragraphs.map((paragraph) => (
+              <p class="text-foreground/70 text-[1.0625rem] leading-[1.8] sm:text-lg sm:leading-[1.85]">
+                {paragraph}
+              </p>
+            ))}
+          </div>
+
+          <p class="text-muted-foreground mt-10 font-mono text-[0.65rem] tracking-[0.14em] uppercase">
+            Explore my engineering focus on{' '}
+            <a
+              href={withBase('/work/')}
+              class="text-foreground underline-offset-4 hover:underline"
+            >
+              /work
+            </a>
+          </p>
+        </div>
       </div>
-      <div class="lattice-card p-6">
-        <p class="lattice-label">How I work</p>
-        <ul class="mt-4 space-y-2 text-sm leading-7 text-stone-600">
-          <li>• Build simple systems that scale without unnecessary complexity</li>
-          <li>• Clarify tradeoffs before implementation starts</li>
-          <li>• Prefer durable patterns over brittle shortcuts</li>
-          <li>• Ship product value with strong engineering fundamentals</li>
-        </ul>
-      </div>
-    </div>
-  </section>
+    </section>
+
+    <section class="mx-auto w-full max-w-4xl px-5 py-10 sm:py-14">
+      <StackFolders folders={FOLDERS} />
+    </section>
+
+    <section class="mx-auto w-full max-w-4xl px-5 py-10 sm:py-14">
+      <LocationMap places={PLACES} />
+    </section>
+
+    <section id="shelf" class="mx-auto w-full max-w-4xl px-5 py-16 sm:py-20">
+      <Shelf items={SHELF} />
+    </section>
+  </main>
 </BaseLayout>
