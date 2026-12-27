@@ -1,0 +1,44 @@
+---
+import { getCollection } from 'astro:content'
+import {
+  getAllTags,
+  isListedPost,
+  slugifyTag,
+  toBlogPostSummary,
+} from '@terrazzo/blog'
+import TagPage from '../../../blog/tags/[tag].astro'
+import { LOCALE, LOCALES } from '@terrazzo/ui/i18n'
+
+export async function getStaticPaths() {
+  const paths = []
+  for (const { code } of LOCALES) {
+    if (code === LOCALE) continue
+    const posts = (
+      await getCollection(
+        'blog',
+        (post) => isListedPost(post) && post.data.lang === code,
+      )
+    )
+      .map((post) => toBlogPostSummary(post, code))
+      .sort((a, b) => b.pubDate.localeCompare(a.pubDate))
+
+    paths.push(
+      ...getAllTags(posts).map(({ tag, slug }) => ({
+        params: { lang: code, tag: slug },
+        props: {
+          tag,
+          slug,
+          posts: posts.filter((post) =>
+            post.tags.some((item) => slugifyTag(item) === slug),
+          ),
+        },
+      })),
+    )
+  }
+  return paths
+}
+
+const { tag, slug, posts } = Astro.props
+---
+
+<TagPage tag={tag} slug={slug} posts={posts} />

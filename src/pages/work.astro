@@ -1,8 +1,14 @@
 ---
 import { Highlights, WorkTimeline } from '@terrazzo/portfolio'
 import PageLayout from '../layouts/PageLayout.astro'
-import { LINKS, PAGES } from '../config.ts'
-import { CERTIFICATIONS, FOCUS_AREAS, HIGHLIGHTS, ROLES } from '../data/work.ts'
+import { LINKS, getSiteCopy } from '../config.ts'
+import { getWorkData } from '../data/work.ts'
+import { getCopy, getLocale } from '@terrazzo/ui/i18n'
+
+const locale = getLocale(Astro.currentLocale)
+const COPY = getCopy(locale)
+const PAGES = getSiteCopy(locale).pages
+const { FOCUS_AREAS, HIGHLIGHTS, ROLES, CERTIFICATIONS } = getWorkData(locale)
 ---
 
 <PageLayout title={PAGES.work.title} description={PAGES.work.description}>
@@ -18,18 +24,20 @@ import { CERTIFICATIONS, FOCUS_AREAS, HIGHLIGHTS, ROLES } from '../data/work.ts'
       {PAGES.work.description}
     </p>
     <p class="text-muted-foreground mt-5 max-w-3xl text-sm leading-relaxed">
-      <strong class="text-foreground font-semibold">Focus areas</strong>
+      <strong class="text-foreground font-semibold">
+        {COPY.portfolio.focusAreas}
+      </strong>{' '}
       {FOCUS_AREAS}
     </p>
     <p class="text-muted-foreground mt-4 text-sm">
-      For detailed employment history, see my{' '}
+      {COPY.portfolio.linkedinPrompt}{' '}
       <a
         href={LINKS.linkedin}
         target="_blank"
         rel="noopener noreferrer"
         class="text-foreground underline-offset-4 hover:underline"
       >
-        LinkedIn profile
+        {COPY.portfolio.linkedin}
       </a>
       .
     </p>
@@ -45,7 +53,7 @@ import { CERTIFICATIONS, FOCUS_AREAS, HIGHLIGHTS, ROLES } from '../data/work.ts'
         id="experience-heading"
         class="mb-6 text-2xl font-semibold tracking-tight"
       >
-        Work experience
+        {COPY.portfolio.experience}
       </h2>
       <WorkTimeline roles={ROLES} />
     </section>
@@ -55,7 +63,7 @@ import { CERTIFICATIONS, FOCUS_AREAS, HIGHLIGHTS, ROLES } from '../data/work.ts'
       id="certifications-heading"
       class="mb-5 text-2xl font-semibold tracking-tight"
     >
-      Certification
+      {COPY.portfolio.certification}
     </h2>
     <ul class="space-y-4">
       {CERTIFICATIONS.map((certification) => (
@@ -70,7 +78,7 @@ import { CERTIFICATIONS, FOCUS_AREAS, HIGHLIGHTS, ROLES } from '../data/work.ts'
   </section>
   <Highlights
     highlights={HIGHLIGHTS}
-    title="How I approach engineering"
-    intro="The principles that guide my work across backend systems and digital products."
+    title={COPY.portfolio.engineeringApproach}
+    intro={COPY.portfolio.engineeringIntro}
   />
 </PageLayout>

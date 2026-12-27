@@ -1,3 +1,5 @@
+import { LOCALE, type Locale } from './i18n.ts'
+
 /**
  * Astro's `base` (e.g. `/my-repo/` on GitHub project pages), always with a
  * trailing slash. `/` when no base is set, and in plain Node (tests).
@@ -20,4 +22,26 @@ export function stripBase(pathname: string, base = BASE): string {
   return pathname.startsWith(base)
     ? `/${pathname.slice(base.length)}`
     : pathname
+}
+
+/** Adds the non-default locale prefix while retaining the configured base path. */
+export function withLocale(
+  path: string,
+  locale: Locale = LOCALE,
+  base = BASE,
+): string {
+  if (!path.startsWith('/') || path.startsWith('//'))
+    return withBase(path, base)
+
+  const suffixIndex = path.search(/[?#]/)
+  const pathname = suffixIndex === -1 ? path : path.slice(0, suffixIndex)
+  const suffix = suffixIndex === -1 ? '' : path.slice(suffixIndex)
+  const sitePath = stripBase(pathname, base).replace(
+    /^\/(?:en|es|pt-br)(?=\/|$)/i,
+    '',
+  )
+  const normalizedPath = sitePath || '/'
+  const prefix = locale === LOCALE ? '' : `/${locale}`
+
+  return withBase(`${prefix}${normalizedPath}${suffix}`, base)
 }

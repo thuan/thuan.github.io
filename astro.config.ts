@@ -3,18 +3,22 @@ import mdx from '@astrojs/mdx'
 import sitemap from '@astrojs/sitemap'
 import { unified } from '@astrojs/markdown-remark'
 import tailwindcss from '@tailwindcss/vite'
+import { LOCALE, LOCALES } from './packages/ui/i18n.ts'
 import { rehypeLinksNewTab, rehypeMermaidPre } from './packages/blog/rehype.ts'
 
 // https://astro.build/config
 export default defineConfig({
+  i18n: {
+    locales: LOCALES.map(({ code }) => code),
+    defaultLocale: LOCALE,
+    routing: { prefixDefaultLocale: false },
+  },
   // Your deployed URL. Used for canonical links, the sitemap, RSS and share images.
   site: process.env.SITE_URL || 'https://thuan.github.io',
   // Set when the site lives under a path, e.g. '/my-repo' on GitHub project pages.
   base: process.env.BASE_PATH || undefined,
   redirects: {
     '/contact': '/#contact',
-    '/en': '/',
-    '/es': '/',
     '/pt-br': '/',
     '/posts': '/blog',
     '/projects': '/experiments',

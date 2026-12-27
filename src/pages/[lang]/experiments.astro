@@ -1,0 +1,12 @@
+---
+import ExperimentsPage from '../experiments.astro'
+import { LOCALE, LOCALES } from '@terrazzo/ui/i18n'
+
+export function getStaticPaths() {
+  return LOCALES.filter(({ code }) => code !== LOCALE).map(({ code }) => ({
+    params: { lang: code },
+  }))
+}
+---
+
+<ExperimentsPage />

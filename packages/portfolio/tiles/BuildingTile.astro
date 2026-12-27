@@ -1,10 +1,12 @@
 ---
 import BentoTile from './BentoTile.astro'
+import { getCopy } from '@terrazzo/ui/i18n'
 import type { Building } from '../types.ts'
 
 type Props = Building
 
 const { status, title, summary, tags, href } = Astro.props
+const COPY = getCopy(Astro.currentLocale)
 ---
 
 <BentoTile
@@ -12,7 +14,7 @@ const { status, title, summary, tags, href } = Astro.props
   href={href}
   class="order-4 col-span-1 flex min-h-[220px] flex-col justify-between overflow-hidden p-5 sm:p-6 lg:order-4 lg:col-span-5"
   delay={120}
-  label="Currently building"
+  label={COPY.portfolio.currentlyBuilding}
 >
   <div class="relative z-10">
     <span class="text-primary bento-wake bento-wake-fade font-mono text-[0.7rem]">

@@ -1,5 +1,6 @@
 ---
 import { withBase } from '@terrazzo/ui'
+import { getCopy } from '@terrazzo/ui/i18n'
 import BentoTile from './BentoTile.astro'
 import type { Identity } from '../types.ts'
 
@@ -7,6 +8,7 @@ type Props = Identity
 
 const { eyebrow, name, statement, primary, secondary, location, meta } =
   Astro.props
+const COPY = getCopy(Astro.currentLocale)
 const escape = (value: string) =>
   value.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`)
 // One word per line, then an accent dot. Built as a string so no whitespace
@@ -19,7 +21,7 @@ const nameHtml = `${name.split(' ').map(escape).join('<br />')}<span>.</span>`
   tile="identity"
   class="identity-tile order-1 col-span-1 sm:col-span-2 lg:col-span-8"
   as="section"
-  label="Introduction"
+  label={COPY.portfolio.introduction}
 >
   <div class="identity-copy">
     <p class="bento-label bento-wake bento-wake-label">{eyebrow}</p>

@@ -4,12 +4,14 @@
  * view, and opens into the full list on hover or keyboard focus.
  */
 import type { TocItem } from './TocInline.astro'
+import { getCopy } from '../ui/i18n.ts'
 
 interface Props {
   items: TocItem[]
 }
 
 const { items } = Astro.props
+const COPY = getCopy(Astro.currentLocale)
 ---
 
 {items.length > 0 && (
@@ -29,7 +31,7 @@ const { items } = Astro.props
 
     <div class="pointer-events-none absolute top-1/2 right-full -translate-y-1/2 scale-95 pr-3 opacity-0 transition-[opacity,scale] duration-150 group-focus-within/toc:pointer-events-auto group-focus-within/toc:scale-100 group-focus-within/toc:opacity-100 group-hover/toc:pointer-events-auto group-hover/toc:scale-100 group-hover/toc:opacity-100">
       <nav
-        aria-label="Table of contents"
+        aria-label={COPY.toc.navigation}
         class="bg-popover text-popover-foreground w-56 overflow-hidden rounded-md border shadow-md"
       >
         <ul class="flex max-h-[50dvh] flex-col overflow-y-auto overscroll-contain px-6 py-4 text-sm">

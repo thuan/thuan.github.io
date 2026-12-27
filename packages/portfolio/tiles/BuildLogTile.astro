@@ -1,5 +1,6 @@
 ---
 import { withBase } from '@terrazzo/ui'
+import { getCopy } from '@terrazzo/ui/i18n'
 import BentoTile from './BentoTile.astro'
 import type { LogEntry } from '../types.ts'
 
@@ -8,7 +9,8 @@ interface Props {
   title?: string
 }
 
-const { entries, title = 'Build log' } = Astro.props
+const COPY = getCopy(Astro.currentLocale)
+const { entries, title = COPY.portfolio.buildLog } = Astro.props
 ---
 
 <BentoTile
@@ -19,7 +21,9 @@ const { entries, title = 'Build log' } = Astro.props
 >
   <p class="bento-label bento-wake bento-wake-label">{title}</p>
   {entries.length === 0 ? (
-    <p class="text-muted-foreground mt-4 text-sm">No dated entries yet.</p>
+    <p class="text-muted-foreground mt-4 text-sm">
+      {COPY.portfolio.noDatedEntries}
+    </p>
   ) : (
     <ol class="build-timeline mt-4">
       {entries.map((entry, i) => (

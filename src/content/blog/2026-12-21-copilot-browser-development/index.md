@@ -1,39 +1,42 @@
 ---
-title: 'Current Development Process'
-description: 'Building and personalizing my portfolio with Copilot in GitHub Codespaces and Astro-Terrazzo.'
+title: 'Meu processo atual de desenvolvimento'
+description: 'Como desenvolvo e personalizo meu portfólio com Copilot, GitHub Codespaces e Astro-Terrazzo.'
 pubDate: '2026-12-21'
-lang: 'en'
-tags: ['Copilot', 'AI', 'Development']
+lang: 'pt-BR'
+tags: ['Copilot', 'IA', 'Desenvolvimento']
 ---
 
-# Current Development Process
+# Meu processo atual de desenvolvimento
 
-I have been building and personalizing this portfolio with Copilot in GitHub Codespaces. The development environment runs in the cloud, so I can work from the browser without installing a local IDE.
+Tenho desenvolvido e personalizado este portfólio com o Copilot no GitHub Codespaces. O ambiente de desenvolvimento funciona na nuvem, então posso trabalhar pelo navegador sem instalar uma IDE local.
 
-The incremental workflow has been the most surprising part. Instead of trying to solve the whole site at once, I tackle one small change at a time: update the profile data, review the result, ask for a refinement, and then move on. I can inspect each diff and validate the changes before continuing.
+O fluxo incremental foi o que mais me surpreendeu. Em vez de tentar resolver o site inteiro de uma vez, faço uma pequena alteração por vez: atualizo os dados do perfil, reviso o resultado, peço um refinamento e sigo para a próxima etapa. Posso inspecionar cada diff e validar as mudanças antes de continuar.
 
-## A few code examples
+## Alguns exemplos de código
 
-One change was organizing the stack as typed data, so the technology names and their descriptions stay together:
+Uma das mudanças foi organizar as tecnologias em dados tipados, mantendo os nomes e suas descrições juntos:
 
 ```ts
 export const STACK = [
-  { name: 'Java', useCases: ['Primary language', 'Backend development'] },
-  { name: 'Angular', useCases: ['Frontend', 'Web applications'] },
+  {
+    name: 'Java',
+    useCases: ['Linguagem principal', 'Desenvolvimento backend'],
+  },
+  { name: 'Angular', useCases: ['Frontend', 'Aplicações web'] },
 ]
 ```
 
-I also updated the apps displayed in the home page's current rotation:
+Também atualizei os aplicativos exibidos na seção de ferramentas do dia a dia da página inicial:
 
 ```ts
 export const TOOLS = {
-  title: 'Current rotation',
-  description: 'Apps I keep open for development, planning, and testing.',
+  title: 'Ferramentas do dia a dia',
+  description: 'Aplicativos que uso para desenvolver, planejar e testar.',
   tools: ['IntelliJ', 'GitHub', 'GitLab', 'Postman'],
 }
 ```
 
-For the work history, a typed data structure keeps each role separate from its visual presentation. This example is anonymized:
+No histórico profissional, uma estrutura de dados tipada mantém cada experiência separada da apresentação visual. Este exemplo é fictício:
 
 ```ts
 import type { Role } from '@terrazzo/portfolio'
@@ -46,18 +49,18 @@ const role: Role = {
 }
 ```
 
-These snippets show portfolio configuration only. I have not included source code or detailed descriptions from the internal projects I worked on.
+Esses trechos mostram apenas a configuração do portfólio. Não incluí código-fonte nem descrições detalhadas dos projetos internos em que trabalhei.
 
-## Copilot and the development loop
+## Copilot e o ciclo de desenvolvimento
 
-I use Copilot with automatic model selection. The model can be chosen dynamically, so I do not attribute these changes to one fixed model. What matters most to me is the loop: describe a focused task, review the changes, run checks and tests, preview the site, and decide what to improve next.
+Uso o Copilot com seleção automática de modelo. Como o modelo pode ser escolhido dinamicamente, não atribuo essas mudanças a um modelo específico. O mais importante para mim é o ciclo: descrever uma tarefa específica, revisar as mudanças, executar verificações e testes, visualizar o site e decidir o que melhorar em seguida.
 
-When I think back to starting projects in 2018, the contrast is striking. It was common to spend time installing dependencies, configuring an IDE, integrating Git, and repeating commands before making much progress. Working in GitHub Codespaces with Copilot feels more direct and makes it easier to focus on the next useful improvement.
+Quando penso em como era começar projetos em 2018, o contraste é marcante. Era comum gastar tempo instalando dependências, configurando uma IDE, integrando o Git e repetindo comandos antes de avançar. Trabalhar no GitHub Codespaces com o Copilot parece mais direto e facilita o foco na próxima melhoria útil.
 
-## The template and credits
+## O template e os créditos
 
-The visual starting point was [Astro-Terrazzo](https://github.com/trivedi-vatsal/astro-terrazzo), created by [Vatsal Trivedi](https://vatsal.xyz/). The original demo presents Alex Morgan as its example persona, and I want to credit that reference as part of the template.
+O ponto de partida visual foi o [Astro-Terrazzo](https://github.com/trivedi-vatsal/astro-terrazzo), criado por [Vatsal Trivedi](https://vatsal.xyz/). A demonstração original apresenta Alex Morgan como personagem de exemplo, e faço questão de creditar essa referência como parte do template.
 
-I adapted the theme to my profile, experience, and tools. Developing incrementally with Copilot has made the process much more approachable than I expected.
+Adaptei o tema ao meu perfil, à minha experiência e às ferramentas que uso. Desenvolver de forma incremental com o Copilot tornou o processo muito mais acessível do que eu esperava.
 
-I am enjoying this workflow: one step at a time, with quick feedback, in GitHub Codespaces and without a locally installed IDE.
+Estou gostando desse fluxo: uma etapa por vez, com retorno rápido, no GitHub Codespaces e sem precisar instalar uma IDE localmente.

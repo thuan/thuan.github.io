@@ -1,5 +1,6 @@
 ---
 import { withBase } from '@terrazzo/ui'
+import { getCopy } from '@terrazzo/ui/i18n'
 /** Links shown as book spines on a shelf, filterable by category. */
 import type { ShelfItem } from './types.ts'
 
@@ -8,13 +9,14 @@ interface Props {
   title?: string
 }
 
-const { items, title = 'Shelf' } = Astro.props
+const COPY = getCopy(Astro.currentLocale)
+const { items, title = COPY.portfolio.shelf.title } = Astro.props
 
 const filters = [
-  { id: 'all', label: 'All' },
-  { id: 'build', label: 'Build' },
-  { id: 'craft', label: 'Craft' },
-  { id: 'life', label: 'Life' },
+  { id: 'all', label: COPY.portfolio.shelf.all },
+  { id: 'build', label: COPY.portfolio.shelf.build },
+  { id: 'craft', label: COPY.portfolio.shelf.craft },
+  { id: 'life', label: COPY.portfolio.shelf.life },
 ]
 
 // Warm / ink / paper covers, cycled across the shelf.
@@ -49,7 +51,7 @@ const covers = [
     <div
       class="flex flex-wrap gap-x-4 gap-y-2"
       role="group"
-      aria-label="Filter the shelf"
+      aria-label={COPY.portfolio.shelfFilter}
     >
       {filters.map((filter) => (
         <button
@@ -92,7 +94,11 @@ const covers = [
                   aria-hidden="true"
                 />
                 <span class="font-mono text-[0.55rem] tracking-[0.14em] uppercase opacity-60">
-                  {item.category}
+                  {item.category === 'build'
+                    ? COPY.portfolio.shelf.build
+                    : item.category === 'craft'
+                      ? COPY.portfolio.shelf.craft
+                      : COPY.portfolio.shelf.life}
                 </span>
                 <span class="mt-auto min-w-0 space-y-1 overflow-hidden">
                   <span class="line-clamp-4 block text-[0.72rem] leading-[1.15] font-semibold tracking-tight break-words hyphens-auto sm:text-[0.8rem]">

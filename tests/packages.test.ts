@@ -5,6 +5,9 @@ import {
   buildSeriesLanes,
   clubPosts,
   filterPosts,
+  formatPostDate,
+  formatReadingTime,
+  buildDateLanes,
   getAllTags,
   getReadingTime,
   seriesPartTitle,
@@ -16,7 +19,7 @@ import { rehypeLinksNewTab } from '../packages/blog/rehype.ts'
 import { rssXml } from '../packages/blog/rss.ts'
 import { buildLog, yearsOfExperience } from '../packages/portfolio/lib.ts'
 import { ogPathFor, wrapLines } from '../packages/seo/og.ts'
-import { stripBase, withBase } from '../packages/ui/url.ts'
+import { stripBase, withBase, withLocale } from '../packages/ui/url.ts'
 
 const post = (
   id: string,
@@ -98,6 +101,27 @@ test('reading time ignores code blocks and has a 1 minute floor', () => {
   assert.equal(getReadingTime('word '.repeat(401)), 3)
 })
 
+test('blog dates and reading times use Brazilian Portuguese', () => {
+  assert.equal(formatPostDate('2026-12-21'), '21 de dez. de 2026')
+  assert.equal(formatReadingTime(3), '3 min de leitura')
+  assert.equal(
+    buildDateLanes([post('a', '2026-12-21')])[0]?.label,
+    'dezembro de 2026',
+  )
+})
+
+test('localized blog copy and URLs follow the selected language', () => {
+  assert.equal(formatReadingTime(3, 'en'), '3 min read')
+  assert.equal(formatReadingTime(3, 'es'), '3 min de lectura')
+  assert.equal(slugifyTag('Desenvolvimento'), 'development')
+  assert.equal(
+    withLocale('/en/blog/example/?view=series#part-2', 'es'),
+    '/es/blog/example/?view=series#part-2',
+  )
+  assert.equal(withLocale('/es/blog/example/', 'pt-BR'), '/blog/example/')
+  assert.equal(withLocale('/blog/', 'en', '/repo/'), '/repo/en/blog/')
+})
+
 test('rendered HTML escapes post content', () => {
   const html = renderPost(
     post('x', '2026-01-01', { title: '<img src=x onerror=alert(1)>' }),
@@ -110,7 +134,7 @@ test('rendered HTML escapes post content', () => {
     'list',
     [],
   )
-  assert.match(empty, /No posts match/)
+  assert.match(empty, /Nenhum artigo corresponde/)
 })
 
 test('RSS escapes text and makes links absolute', () => {

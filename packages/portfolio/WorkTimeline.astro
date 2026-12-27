@@ -4,6 +4,7 @@
  * collapse with <details>.
  */
 import { Icon } from '@terrazzo/ui'
+import { getCopy } from '@terrazzo/ui/i18n'
 import type { Role } from './types.ts'
 
 interface Props {
@@ -11,6 +12,7 @@ interface Props {
 }
 
 const { roles } = Astro.props
+const COPY = getCopy(Astro.currentLocale)
 
 const companies = new Map<
   string,
@@ -48,7 +50,7 @@ for (const role of roles) {
         </h3>
         {current && (
           <span class="relative flex items-center justify-center">
-            <span class="sr-only">Current employer</span>
+            <span class="sr-only">{COPY.portfolio.currentEmployerSr}</span>
             <span class="bg-primary absolute inline-flex size-3 animate-ping rounded-full opacity-50 motion-reduce:animate-none" />
             <span class="bg-primary relative inline-flex size-2 rounded-full" />
           </span>
@@ -87,18 +89,22 @@ for (const role of roles) {
                 {role.type && (
                   <>
                     <div>
-                      <dt class="sr-only">Employment type</dt>
+                      <dt class="sr-only">
+                        {COPY.accessibility.employmentType}
+                      </dt>
                       <dd>{role.type}</dd>
                     </div>
                     <span class="bg-border h-4 w-px" aria-hidden="true" />
                   </>
                 )}
                 <div>
-                  <dt class="sr-only">Employment period</dt>
+                  <dt class="sr-only">{COPY.accessibility.employmentPeriod}</dt>
                   <dd class="flex items-center gap-0.5 tabular-nums">
                     <span>{role.start.slice(0, 4)}</span>
                     <span class="font-mono">-</span>
-                    <span>{role.end ? role.end.slice(0, 4) : 'Present'}</span>
+                    <span>
+                      {role.end ? role.end.slice(0, 4) : COPY.portfolio.present}
+                    </span>
                   </dd>
                 </div>
               </dl>

@@ -1,12 +1,21 @@
 ---
 import { getCollection } from 'astro:content'
 import { BlogExplorer, isListedPost, toBlogPostSummary } from '@terrazzo/blog'
-import { withBase } from '@terrazzo/ui'
+import { withLocale } from '@terrazzo/ui'
 import PageLayout from '../../layouts/PageLayout.astro'
-import { PAGES } from '../../config.ts'
+import { getSiteCopy } from '../../config.ts'
+import { getCopy, getLocale } from '@terrazzo/ui/i18n'
 
-const posts = (await getCollection('blog', isListedPost))
-  .map(toBlogPostSummary)
+const locale = getLocale(Astro.currentLocale)
+const COPY = getCopy(locale)
+const PAGES = getSiteCopy(locale).pages
+const posts = (
+  await getCollection(
+    'blog',
+    (post) => isListedPost(post) && post.data.lang === locale,
+  )
+)
+  .map((post) => toBlogPostSummary(post, locale))
   .sort((a, b) => b.pubDate.localeCompare(a.pubDate))
 const pagePosts = posts.slice(0, 8)
 ---
@@ -24,18 +33,18 @@ const pagePosts = posts.slice(0, 8)
   {posts.length > pagePosts.length && (
     <nav
       class="mt-8 flex items-center justify-between border-t pt-6"
-      aria-label="Blog pagination"
+      aria-label={COPY.blog.pagination}
     >
       <span />
       <span class="text-muted-foreground font-mono text-xs tabular-nums">
         1 / {Math.ceil(posts.length / 8)}
       </span>
       <a
-        href={withBase('/blog/2/')}
+        href={withLocale('/blog/2/', locale)}
         class="hover:text-primary text-sm font-medium"
         rel="next"
       >
-        Next →
+        {COPY.common.next} →
       </a>
     </nav>
   )}

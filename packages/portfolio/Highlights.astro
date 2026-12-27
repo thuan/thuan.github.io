@@ -1,5 +1,6 @@
 ---
 import type { Highlight } from './types.ts'
+import { getCopy } from '@terrazzo/ui/i18n'
 
 interface Props {
   highlights: Highlight[]
@@ -7,11 +8,10 @@ interface Props {
   intro?: string
 }
 
-const {
-  highlights,
-  title = 'Selected highlights',
-  intro = 'The problems behind these systems and how I built them.',
-} = Astro.props
+const COPY = getCopy(Astro.currentLocale)
+const { highlights } = Astro.props
+const title = Astro.props.title ?? COPY.portfolio.selectedHighlights
+const intro = Astro.props.intro ?? COPY.portfolio.highlightsIntro
 ---
 
 <section aria-labelledby="selected-systems-heading" class="mt-16">
@@ -33,17 +33,17 @@ const {
 
         <dl class="mt-4 grid gap-x-6 gap-y-3 text-[0.95rem] leading-relaxed sm:grid-cols-[7rem_minmax(0,1fr)]">
           <dt class="text-muted-foreground text-xs font-medium tracking-wide uppercase sm:pt-1">
-            Problem
+            {COPY.portfolio.problem}
           </dt>
           <dd class="text-foreground/85">{system.problem}</dd>
 
           <dt class="text-muted-foreground text-xs font-medium tracking-wide uppercase sm:pt-1">
-            Approach
+            {COPY.portfolio.approach}
           </dt>
           <dd class="text-foreground/85">{system.approach}</dd>
 
           <dt class="text-muted-foreground text-xs font-medium tracking-wide uppercase sm:pt-1">
-            Result
+            {COPY.portfolio.result}
           </dt>
           <dd class="text-foreground/85">{system.result}</dd>
         </dl>

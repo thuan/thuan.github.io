@@ -1,9 +1,15 @@
 ---
-import { withBase } from '@terrazzo/ui'
+import { withLocale } from '@terrazzo/ui'
 import { ExperimentCard } from '@terrazzo/portfolio'
 import PageLayout from '../layouts/PageLayout.astro'
-import { PAGES } from '../config.ts'
-import { EXPERIMENTS, PUBLIC_REPOSITORIES } from '../data/experiments.ts'
+import { getSiteCopy } from '../config.ts'
+import { getExperiments, PUBLIC_REPOSITORIES } from '../data/experiments.ts'
+import { getCopy, getLocale } from '@terrazzo/ui/i18n'
+
+const locale = getLocale(Astro.currentLocale)
+const COPY = getCopy(locale)
+const PAGES = getSiteCopy(locale).pages
+const EXPERIMENTS = getExperiments(locale)
 ---
 
 <PageLayout
@@ -24,7 +30,7 @@ import { EXPERIMENTS, PUBLIC_REPOSITORIES } from '../data/experiments.ts'
         <ExperimentCard
           item={item}
           index={i + 1}
-          href={withBase(`/experiments/${item.slug}/`)}
+          href={withLocale(`/experiments/${item.slug}/`, locale)}
         />
       </li>
     ))}
@@ -37,11 +43,10 @@ import { EXPERIMENTS, PUBLIC_REPOSITORIES } from '../data/experiments.ts'
           id="repositories-heading"
           class="text-2xl font-semibold tracking-tight"
         >
-          Public GitHub repositories
+          {COPY.portfolio.publicRepositories}
         </h2>
         <p class="text-muted-foreground mt-2 max-w-2xl text-sm">
-          Original public repositories from my GitHub profile. Forks and any
-          newer repositories are available on GitHub.
+          {COPY.portfolio.repositoryDescription}
         </p>
       </div>
       <a
@@ -50,7 +55,7 @@ import { EXPERIMENTS, PUBLIC_REPOSITORIES } from '../data/experiments.ts'
         rel="noopener noreferrer"
         class="text-primary text-sm underline-offset-4 hover:underline"
       >
-        Browse all repositories
+        {COPY.portfolio.browseRepositories}
       </a>
     </div>
 
@@ -68,7 +73,7 @@ import { EXPERIMENTS, PUBLIC_REPOSITORIES } from '../data/experiments.ts'
                 {repository.name}
               </span>
               <span class="text-muted-foreground mt-1 block font-mono text-[0.6rem] tracking-wide uppercase">
-                GitHub · Public
+                GitHub · Público
               </span>
             </span>
             <span

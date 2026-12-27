@@ -1,8 +1,10 @@
 ---
 import { ContactNote } from '@terrazzo/portfolio'
 import { FluidText } from '@terrazzo/ui'
+import { getCopy } from '@terrazzo/ui/i18n'
 import { LINKS, SITE, SOCIALS } from '../config.ts'
 
+const COPY = getCopy(Astro.currentLocale)
 const link =
   'text-muted-foreground hover:text-foreground text-xs tracking-wide underline-offset-4 transition-colors hover:underline'
 ---
@@ -11,17 +13,17 @@ const link =
   <div class="mx-auto flex w-full max-w-6xl flex-col items-center justify-between gap-6 px-3 py-8 sm:px-4 md:flex-row md:items-start md:px-6">
     <p class="text-muted-foreground text-center font-mono text-xs tracking-wide md:pt-1 md:text-left">
       © {new Date().getFullYear()}
-      {SITE.title} · Built with love using Astro & Copilot
+      {SITE.title} · {COPY.footer.builtWith}
     </p>
 
     <nav
-      aria-label="Footer links"
+      aria-label={COPY.accessibility.footerLinks}
       class="flex flex-col items-center gap-2 md:items-start"
     >
       <ContactNote
         email={LINKS.email}
-        label="Send a note"
-        subject={`A note from ${Astro.site?.host ?? 'your site'}`}
+        label={COPY.footer.sendNote}
+        subject={`Mensagem do site ${Astro.site?.host ?? ''}`}
       />
       {SOCIALS.map(({ href, label }) => (
         <a href={href} target="_blank" rel="noopener noreferrer" class={link}>
@@ -41,7 +43,7 @@ const link =
           rel="noopener noreferrer"
           class="hover:text-foreground underline-offset-4 transition-colors hover:underline"
         >
-          Source
+          {COPY.footer.source}
         </a>
       )}
     </p>

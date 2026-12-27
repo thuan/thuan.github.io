@@ -1,0 +1,43 @@
+---
+import { buttonClass } from './button.ts'
+import { getCopy, getLocale, LOCALES } from './i18n.ts'
+import { stripBase, withLocale } from './url.ts'
+
+const locale = getLocale(Astro.currentLocale)
+const copy = getCopy(locale)
+const activeLocale = LOCALES.find((item) => item.code === locale)
+if (!activeLocale) throw new Error(`Unsupported locale: ${locale}`)
+
+const page = `${stripBase(Astro.url.pathname)}${Astro.url.search}${Astro.url.hash}`
+---
+
+<details class="relative">
+  <summary
+    class:list={[
+      buttonClass({ variant: 'ghost', size: 'nav' }),
+      'cursor-pointer list-none font-mono text-xs',
+    ]}
+    aria-label={`${copy.language.label}: ${activeLocale.label}`}
+    title={`${copy.language.label}: ${activeLocale.label}`}
+  >
+    {activeLocale.short}
+  </summary>
+  <div
+    role="group"
+    aria-label={copy.language.menu}
+    class="bg-popover text-popover-foreground border-border absolute top-full right-0 z-50 mt-2 min-w-44 rounded-md border p-1 shadow-lg"
+  >
+    {LOCALES.map((item) => (
+      <a
+        href={withLocale(page, item.code)}
+        lang={item.code}
+        hreflang={item.code}
+        aria-current={item.code === locale ? 'true' : undefined}
+        class="hover:bg-accent hover:text-accent-foreground aria-[current=true]:bg-accent flex items-center justify-between rounded-sm px-3 py-2 text-sm"
+      >
+        {item.label}
+        {item.code === locale && <span aria-hidden="true">✓</span>}
+      </a>
+    ))}
+  </div>
+</details>

@@ -1,7 +1,9 @@
 ---
 /** Folder cards that open to show tools on hover, focus or tap. */
+import { getCopy } from '@terrazzo/ui/i18n'
 import type { Folder } from './types.ts'
 
+const COPY = getCopy(Astro.currentLocale)
 interface Props {
   folders: Folder[]
 }
@@ -9,14 +11,15 @@ interface Props {
 const { folders } = Astro.props
 ---
 
-<section class="space-y-10" aria-label="Stack">
+<section class="space-y-10" aria-label={COPY.portfolio.stack}>
   <div class="flex flex-wrap items-baseline justify-between gap-3">
     <p class="font-mono text-[0.7rem] tracking-[0.2em] uppercase">
-      Stack / {String(folders.length).padStart(2, '0')} folders
+      {COPY.portfolio.stack} / {String(folders.length).padStart(2, '0')}{' '}
+      {COPY.portfolio.folderCountLabel}
     </p>
     <p class="text-muted-foreground font-mono text-[0.65rem] tracking-[0.14em] uppercase">
-      <span class="hidden sm:inline">Hover a folder to peek inside</span>
-      <span class="sm:hidden">Tap a folder to peek inside</span>
+      <span class="hidden sm:inline">{COPY.portfolio.folderHintHover}</span>
+      <span class="sm:hidden">{COPY.portfolio.folderHintTap}</span>
     </p>
   </div>
 
@@ -26,7 +29,7 @@ const { folders } = Astro.props
         type="button"
         class="folder focus-visible:ring-foreground/40 relative flex w-full flex-col text-left outline-none focus-visible:ring-2 focus-visible:ring-offset-2"
         aria-pressed="false"
-        aria-label={`Folder ${folder.id}: ${folder.category}, ${folder.tools.join(', ')}`}
+        aria-label={`Pasta ${folder.id}: ${folder.category}, ${folder.tools.join(', ')}`}
         style={`transition-delay: ${index * 30}ms`}
       >
         <span class="tab relative ml-3 h-3.5 w-[42%] rounded-t-[3px]" />
@@ -36,7 +39,7 @@ const { folders } = Astro.props
               {folder.id}
             </span>
             <span class="open-label font-mono text-[0.6rem] tracking-wide uppercase">
-              open
+              {COPY.common.open}
             </span>
           </span>
           <span class="space-y-3">
