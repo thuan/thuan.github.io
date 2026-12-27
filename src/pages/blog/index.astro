@@ -1,12 +1,14 @@
 ---
 import { getCollection } from 'astro:content'
 import { BlogExplorer, isListedPost, toBlogPostSummary } from '@terrazzo/blog'
+import { withBase } from '@terrazzo/ui'
 import PageLayout from '../../layouts/PageLayout.astro'
 import { PAGES } from '../../config.ts'
 
 const posts = (await getCollection('blog', isListedPost))
   .map(toBlogPostSummary)
   .sort((a, b) => b.pubDate.localeCompare(a.pubDate))
+const pagePosts = posts.slice(0, 8)
 ---
 
 <PageLayout title={PAGES.blog.title} description={PAGES.blog.description}>
@@ -17,5 +19,24 @@ const posts = (await getCollection('blog', isListedPost))
     <p class="text-muted-foreground mt-4">{PAGES.blog.description}</p>
   </Fragment>
 
-  <BlogExplorer posts={posts} />
+  <BlogExplorer posts={pagePosts} />
+
+  {posts.length > pagePosts.length && (
+    <nav
+      class="mt-8 flex items-center justify-between border-t pt-6"
+      aria-label="Blog pagination"
+    >
+      <span />
+      <span class="text-muted-foreground font-mono text-xs tabular-nums">
+        1 / {Math.ceil(posts.length / 8)}
+      </span>
+      <a
+        href={withBase('/blog/2/')}
+        class="hover:text-primary text-sm font-medium"
+        rel="next"
+      >
+        Next →
+      </a>
+    </nav>
+  )}
 </PageLayout>
