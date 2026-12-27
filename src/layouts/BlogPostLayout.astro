@@ -1,5 +1,5 @@
 ---
-import { withBase } from '@terrazzo/ui'
+import { withBase, withLocale } from '@terrazzo/ui'
 import { getCollection, render, type CollectionEntry } from 'astro:content'
 import {
   Mermaid,
@@ -17,7 +17,8 @@ import {
 } from '@terrazzo/blog'
 import { blogPostingJsonLd, ogImageUrl } from '@terrazzo/seo'
 import PageLayout from './PageLayout.astro'
-import { PAGES, SITE } from '../config.ts'
+import { SITE, getSiteCopy } from '../config.ts'
+import { getCopy, getLocale } from '@terrazzo/ui/i18n'
 
 interface Props {
   post: CollectionEntry<'blog'>
@@ -27,17 +28,26 @@ const { post } = Astro.props
 const { Content, headings } = await render(post)
 const site = Astro.site!
 const author = post.data.author ?? SITE.author
-const lang = post.data.lang
+const locale = getLocale(post.data.lang ?? Astro.currentLocale)
+const COPY = getCopy(locale)
+const PAGES = getSiteCopy(locale).pages
+const slug = post.data.slug ?? post.id
+const lang = locale
 const modified = post.data.updatedDate ?? post.data.pubDate
-const url = new URL(withBase(`/blog/${post.id}/`), site).href
+const url = new URL(withLocale(`/blog/${slug}/`, locale), site).href
 const image = post.data.heroImage
   ? new URL(withBase(post.data.heroImage), site).href
-  : ogImageUrl(site, `blog/${post.id}`)
+  : ogImageUrl(site, `blog/${slug}`)
 const series = post.data.series
   ? getSeriesForPost(
-      toBlogPostSummary(post),
+      toBlogPostSummary(post, locale),
       buildSeriesCatalog(
-        (await getCollection('blog', isListedPost)).map(toBlogPostSummary),
+        (
+          await getCollection(
+            'blog',
+            (entry) => isListedPost(entry) && entry.data.lang === locale,
+          )
+        ).map((entry) => toBlogPostSummary(entry, locale)),
       ),
     )
   : undefined
@@ -79,17 +89,23 @@ const longDate = (date: Date) =>
   ]}
 >
   <Fragment slot="header">
-    <nav aria-label="Breadcrumb" class="text-muted-foreground mb-4 text-sm">
+    <nav
+      aria-label={COPY.blog.breadcrumb}
+      class="text-muted-foreground mb-4 text-sm"
+    >
       <ol class="flex flex-wrap items-center gap-2">
         <li>
-          <a href={withBase('/')} class="hover:text-primary transition-colors">
-            Home
+          <a
+            href={withLocale('/', locale)}
+            class="hover:text-primary transition-colors"
+          >
+            {COPY.common.home}
           </a>
         </li>
         <li aria-hidden="true">›</li>
         <li>
           <a
-            href={withBase('/blog/')}
+            href={withLocale('/blog/', locale)}
             class="hover:text-primary transition-colors"
           >
             {PAGES.blog.title}
@@ -116,11 +132,13 @@ const longDate = (date: Date) =>
         {longDate(post.data.pubDate)}
       </time>
       <span aria-hidden="true">·</span>
-      <span>{formatReadingTime(getReadingTime(post.body))}</span>
+      <span>{formatReadingTime(getReadingTime(post.body), locale)}</span>
       {post.data.updatedDate && (
         <>
           <span aria-hidden="true">·</span>
-          <span>Updated {longDate(post.data.updatedDate)}</span>
+          <span>
+            {COPY.blog.updated} {longDate(post.data.updatedDate)}
+          </span>
         </>
       )}
     </div>
@@ -128,7 +146,7 @@ const longDate = (date: Date) =>
       <div class="mt-3 flex flex-wrap gap-2">
         {post.data.tags.map((tag) => (
           <a
-            href={tagHref(tag)}
+            href={tagHref(tag, locale)}
             class="bg-secondary text-secondary-foreground hover:bg-primary/10 hover:text-primary rounded-md px-2 py-0.5 text-xs transition-colors"
           >
             {tag}

@@ -1,5 +1,6 @@
 ---
 import { withBase } from '@terrazzo/ui'
+import { getCopy } from '@terrazzo/ui/i18n'
 /** Card for an experiment: browser-chrome cover that scrolls on hover. */
 import type { Experiment } from './types.ts'
 
@@ -11,6 +12,7 @@ interface Props {
 }
 
 const { item, index, href } = Astro.props
+const COPY = getCopy(Astro.currentLocale)
 const number = String(index).padStart(2, '0')
 ---
 
@@ -58,7 +60,7 @@ const number = String(index).padStart(2, '0')
       {item.blurb}
     </p>
     <span class="bento-arrow text-foreground relative mt-auto pt-6">
-      Explore experiment <span aria-hidden="true">→</span>
+      {COPY.portfolio.exploreExperiments} <span aria-hidden="true">→</span>
     </span>
   </div>
 </a>

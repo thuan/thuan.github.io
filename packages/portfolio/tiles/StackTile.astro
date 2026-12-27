@@ -4,6 +4,7 @@
  * used for in the footer line.
  */
 import { BrandIcon } from '@terrazzo/ui'
+import { getCopy } from '@terrazzo/ui/i18n'
 import type { StackItem } from '../types.ts'
 
 interface Props {
@@ -13,11 +14,10 @@ interface Props {
   caption?: string
 }
 
-const {
-  items,
-  title = 'My stack',
-  caption = 'The tools I know and reach for when I build.',
-} = Astro.props
+const COPY = getCopy(Astro.currentLocale)
+const { items } = Astro.props
+const title = Astro.props.title ?? COPY.portfolio.stack
+const caption = Astro.props.caption ?? COPY.portfolio.stackCaption
 ---
 
 <stack-tile
@@ -74,8 +74,11 @@ const {
 </stack-tile>
 
 <script>
+  import { getCopy } from '@terrazzo/ui/i18n'
+
   class StackTile extends HTMLElement {
     connectedCallback() {
+      const copy = getCopy(document.documentElement.lang)
       const buttons = [
         ...this.querySelectorAll<HTMLButtonElement>('[data-name]'),
       ]
@@ -90,7 +93,7 @@ const {
         detail.hidden = !button
         if (!button) return
         name.textContent = button.dataset.name ?? ''
-        uses.textContent = button.dataset.uses || 'Part of my everyday toolkit'
+        uses.textContent = button.dataset.uses || copy.portfolio.partOfToolkit
       }
 
       for (const button of buttons) {

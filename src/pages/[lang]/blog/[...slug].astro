@@ -1,0 +1,28 @@
+---
+import { getCollection, type CollectionEntry } from 'astro:content'
+import { isListedPost } from '@terrazzo/blog'
+import BlogPostLayout from '../../../layouts/BlogPostLayout.astro'
+import { LOCALE, LOCALES } from '@terrazzo/ui/i18n'
+
+export async function getStaticPaths() {
+  const paths = []
+  for (const { code } of LOCALES) {
+    if (code === LOCALE) continue
+    const posts = await getCollection(
+      'blog',
+      (post) => isListedPost(post) && post.data.lang === code,
+    )
+    paths.push(
+      ...posts.map((post) => ({
+        params: { lang: code, slug: post.data.slug ?? post.id },
+        props: { post },
+      })),
+    )
+  }
+  return paths
+}
+
+const { post } = Astro.props as { post: CollectionEntry<'blog'> }
+---
+
+<BlogPostLayout post={post} />

@@ -19,7 +19,7 @@ const [first] = places
   >
     <div class="bg-muted relative h-[min(52vh,420px)] w-full overflow-hidden">
       <iframe
-        title={`Map: ${first.note}`}
+        title={`Mapa: ${first.note}`}
         src={first.embed}
         class="pointer-events-none absolute inset-0 h-full w-full scale-[1.02] opacity-90 contrast-[1.15] grayscale"
         loading="lazy"
@@ -100,7 +100,7 @@ const [first] = places
           link: href = '',
         } = button.dataset
         frame.src = embed
-        frame.title = `Map: ${text}`
+        frame.title = `Mapa: ${text}`
         note.textContent = text
         coords.textContent = at
         link.href = href

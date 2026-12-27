@@ -1,5 +1,6 @@
 ---
 import BentoTile from './BentoTile.astro'
+import { getCopy } from '@terrazzo/ui/i18n'
 
 interface Props {
   href: string
@@ -9,6 +10,7 @@ interface Props {
 }
 
 const { href, heading, subheading, action } = Astro.props
+const COPY = getCopy(Astro.currentLocale)
 ---
 
 <BentoTile
@@ -17,7 +19,7 @@ const { href, heading, subheading, action } = Astro.props
   href={href}
   class="contact-tile bg-primary order-11 col-span-1 flex min-h-[260px] flex-col justify-between overflow-hidden p-6 sm:col-span-2 sm:min-h-[300px] sm:p-8 lg:order-11 lg:col-span-12"
   delay={260}
-  label="Contact"
+  label={COPY.portfolio.contact}
 >
   <div
     class="pointer-events-none absolute -top-8 -right-6 opacity-30 sm:-right-2"

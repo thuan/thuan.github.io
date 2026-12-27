@@ -1,6 +1,9 @@
 ---
 import Icon from './Icon.astro'
 import { buttonClass } from './button.ts'
+import { getCopy } from './i18n.ts'
+
+const COPY = getCopy(Astro.currentLocale)
 ---
 
 <theme-toggle>
@@ -10,7 +13,7 @@ import { buttonClass } from './button.ts'
       buttonClass({ variant: 'ghost', size: 'icon-sm' }),
       'shrink-0',
     ]}
-    aria-label="Toggle dark mode"
+    aria-label={COPY.theme.toggle}
   >
     <Icon name="moon" class="size-4 dark:hidden" />
     <Icon name="sun" class="hidden size-4 dark:block" />
@@ -18,17 +21,18 @@ import { buttonClass } from './button.ts'
 </theme-toggle>
 
 <script>
+  import { getCopy } from './i18n.ts'
+
   class ThemeToggle extends HTMLElement {
     connectedCallback() {
       const button = this.querySelector('button')
       if (!button) return
       const root = document.documentElement
+      const copy = getCopy(root.lang)
       const label = () =>
         button.setAttribute(
           'aria-label',
-          root.classList.contains('dark')
-            ? 'Switch to light mode'
-            : 'Switch to dark mode',
+          root.classList.contains('dark') ? copy.theme.light : copy.theme.dark,
         )
       label()
       matchMedia('(prefers-color-scheme: dark)').addEventListener(

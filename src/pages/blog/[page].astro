@@ -7,13 +7,19 @@ import {
   toBlogPostSummary,
   type BlogPostSummary,
 } from '@terrazzo/blog'
-import { withBase } from '@terrazzo/ui'
+import { withLocale } from '@terrazzo/ui'
 import PageLayout from '../../layouts/PageLayout.astro'
-import { PAGES } from '../../config.ts'
+import { getSiteCopy } from '../../config.ts'
+import { getCopy, getLocale, LOCALE } from '@terrazzo/ui/i18n'
 
 export const getStaticPaths = (async ({ paginate }) => {
-  const posts = (await getCollection('blog', isListedPost))
-    .map(toBlogPostSummary)
+  const posts = (
+    await getCollection(
+      'blog',
+      (post) => isListedPost(post) && post.data.lang === LOCALE,
+    )
+  )
+    .map((post) => toBlogPostSummary(post, LOCALE))
     .sort((a, b) => b.pubDate.localeCompare(a.pubDate))
 
   return paginate(posts, { pageSize: 8 })
@@ -24,10 +30,13 @@ interface Props {
 }
 
 const { page } = Astro.props
+const locale = getLocale(Astro.currentLocale)
+const COPY = getCopy(locale)
+const PAGES = getSiteCopy(locale).pages
 ---
 
 <PageLayout
-  title={`${PAGES.blog.title} · Page ${page.currentPage}`}
+  title={`${PAGES.blog.title} · ${COPY.blog.page} ${page.currentPage}`}
   description={PAGES.blog.description}
 >
   <Fragment slot="header">
@@ -42,15 +51,15 @@ const { page } = Astro.props
   {page.lastPage > 1 && (
     <nav
       class="mt-8 flex items-center justify-between border-t pt-6"
-      aria-label="Blog pagination"
+      aria-label={COPY.blog.pagination}
     >
       {page.url.prev ? (
         <a
-          href={withBase(page.url.prev)}
+          href={withLocale(page.url.prev, locale)}
           class="hover:text-primary text-sm font-medium"
           rel="prev"
         >
-          ← Previous
+          ← {COPY.common.previous}
         </a>
       ) : (
         <span />
@@ -62,11 +71,11 @@ const { page } = Astro.props
 
       {page.url.next ? (
         <a
-          href={withBase(page.url.next)}
+          href={withLocale(page.url.next, locale)}
           class="hover:text-primary text-sm font-medium"
           rel="next"
         >
-          Next →
+          {COPY.common.next} →
         </a>
       ) : (
         <span />

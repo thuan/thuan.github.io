@@ -1,4 +1,5 @@
-import { withBase } from '../ui/url.ts'
+import { withLocale } from '../ui/url.ts'
+import { getCopy, LOCALE, type Locale } from '../ui/i18n.ts'
 
 export type SeriesRef = {
   slug: string
@@ -9,6 +10,8 @@ export type SeriesRef = {
 
 export type BlogPostSummary = {
   id: string
+  lang?: string
+  slug?: string
   title: string
   description: string
   href: string
@@ -66,13 +69,19 @@ export type FeaturedJournal = {
 }
 
 const WORDS_PER_MINUTE = 200
+const TAG_SLUG_ALIASES: Record<string, string> = {
+  'inteligencia-artificial': 'ai',
+  ia: 'ai',
+  desarrollo: 'development',
+  desenvolvimento: 'development',
+}
 
 export function isListedPost(entry: { data: { draft: boolean } }): boolean {
   return import.meta.env.DEV || !entry.data.draft
 }
 
-export function tagHref(tag: string): string {
-  return withBase(`/blog/tags/${slugifyTag(tag)}/`)
+export function tagHref(tag: string, locale: Locale = LOCALE): string {
+  return withLocale(`/blog/tags/${slugifyTag(tag)}/`, locale)
 }
 
 export function slugifyTag(tag: string): string {
@@ -85,7 +94,7 @@ export function slugifyTag(tag: string): string {
     .replace(/#/g, '-sharp')
     .replace(/[^\p{L}\p{N}]+/gu, '-')
     .replace(/^-+|-+$/g, '')
-  return slug || encodeURIComponent(tag.trim())
+  return TAG_SLUG_ALIASES[slug] ?? (slug || encodeURIComponent(tag.trim()))
 }
 
 export function getReadingTime(body: string | undefined): number {
@@ -107,6 +116,8 @@ export type BlogEntry = {
   id: string
   body?: string
   data: {
+    lang?: string
+    slug?: string
     title: string
     description: string
     pubDate: Date
@@ -118,12 +129,18 @@ export type BlogEntry = {
   }
 }
 
-export function toBlogPostSummary(entry: BlogEntry): BlogPostSummary {
+export function toBlogPostSummary(
+  entry: BlogEntry,
+  locale: Locale = LOCALE,
+): BlogPostSummary {
+  const slug = entry.data.slug ?? entry.id
   return {
     id: entry.id,
+    lang: entry.data.lang ?? locale,
+    slug,
     title: entry.data.title,
     description: entry.data.description,
-    href: withBase(`/blog/${entry.id}/`),
+    href: withLocale(`/blog/${slug}/`, locale),
     pubDate: entry.data.pubDate.toISOString(),
     updatedDate: entry.data.updatedDate?.toISOString(),
     tags: entry.data.tags,
@@ -222,7 +239,7 @@ export function buildSeriesFromPosts(posts: BlogPostSummary[]): BlogSeries {
       parts.find((post) => post.series?.description)?.series?.description ??
       first?.description ??
       '',
-    href: first?.href ?? withBase('/blog/'),
+    href: first?.href ?? withLocale('/blog/', LOCALE),
     pubDate: latest?.pubDate ?? first?.pubDate ?? new Date().toISOString(),
     readingTime: parts.reduce((sum, post) => sum + post.readingTime, 0),
     tags: uniqueTags(parts),
@@ -310,8 +327,8 @@ export function seriesPartTitle(post: BlogPostSummary): string {
   const escaped = seriesTitle.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
   const partClause =
     part !== undefined
-      ? `(?:,?\\s*part\\s*${part})?`
-      : '(?:,?\\s*part\\s*\\d+)?'
+      ? `(?:,?\\s*(?:part|parte)\\s*${part})?`
+      : '(?:,?\\s*(?:part|parte)\\s*\\d+)?'
   const prefix = new RegExp(`^${escaped}${partClause}[:.\\s-]*`, 'i')
   const stripped = post.title.replace(prefix, '').trim()
   return stripped || post.title
@@ -319,6 +336,7 @@ export function seriesPartTitle(post: BlogPostSummary): string {
 
 export function getFeaturedJournal(
   posts: BlogPostSummary[],
+  locale: Locale = LOCALE,
 ): FeaturedJournal | undefined {
   const latest = sortPostsNewest(posts)[0]
   if (!latest) return undefined
@@ -332,7 +350,7 @@ export function getFeaturedJournal(
         title: series.title,
         description: series.description || latest.description,
         href: series.href,
-        tags: [series.slug, `${series.totalParts} parts`],
+        tags: [series.slug, getCopy(locale).blog.partCount(series.totalParts)],
         pubDate: series.pubDate,
         readingTime: series.readingTime,
         isSeries: true,
@@ -381,13 +399,16 @@ export function buildLabelLanes(posts: BlogPostSummary[]): BlogLane[] {
     .sort((a, b) => b.count - a.count || a.label.localeCompare(b.label))
 }
 
-export function buildDateLanes(posts: BlogPostSummary[]): BlogLane[] {
+export function buildDateLanes(
+  posts: BlogPostSummary[],
+  locale = LOCALE,
+): BlogLane[] {
   const lanes = new Map<string, BlogLane>()
 
   for (const post of posts) {
     const date = new Date(post.pubDate)
     const key = `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, '0')}`
-    const label = date.toLocaleDateString('en-US', {
+    const label = date.toLocaleDateString(locale, {
       month: 'long',
       year: 'numeric',
       timeZone: 'UTC',
@@ -416,7 +437,10 @@ export function buildDateLanes(posts: BlogPostSummary[]): BlogLane[] {
     }))
 }
 
-export function buildSeriesLanes(posts: BlogPostSummary[]): BlogLane[] {
+export function buildSeriesLanes(
+  posts: BlogPostSummary[],
+  locale: Locale = LOCALE,
+): BlogLane[] {
   const catalog = buildSeriesCatalog(posts)
   const standalone = posts.filter((post) => !post.series)
 
@@ -431,7 +455,7 @@ export function buildSeriesLanes(posts: BlogPostSummary[]): BlogLane[] {
   if (standalone.length > 0) {
     seriesLanes.push({
       key: 'standalone',
-      label: 'Notes',
+      label: getCopy(locale).blog.notes,
       count: standalone.length,
       kind: 'standalone',
       posts: sortPostsNewest(standalone),
@@ -441,8 +465,8 @@ export function buildSeriesLanes(posts: BlogPostSummary[]): BlogLane[] {
   return seriesLanes
 }
 
-export function formatPostDate(iso: string): string {
-  return new Date(iso).toLocaleDateString('en-US', {
+export function formatPostDate(iso: string, locale = LOCALE): string {
+  return new Date(iso).toLocaleDateString(locale, {
     year: 'numeric',
     month: 'short',
     day: 'numeric',
@@ -450,8 +474,11 @@ export function formatPostDate(iso: string): string {
   })
 }
 
-export function formatReadingTime(minutes: number): string {
-  return `${minutes} min read`
+export function formatReadingTime(
+  minutes: number,
+  locale: Locale = LOCALE,
+): string {
+  return getCopy(locale).blog.readingTime(minutes)
 }
 
 export function formatPartIndex(part: number, padTo = 2): string {

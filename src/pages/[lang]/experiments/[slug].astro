@@ -1,0 +1,21 @@
+---
+import ExperimentPage from '../../experiments/[slug].astro'
+import { getExperiments } from '../../../data/experiments.ts'
+import { LOCALE, LOCALES } from '@terrazzo/ui/i18n'
+
+export function getStaticPaths() {
+  return LOCALES.filter(({ code }) => code !== LOCALE).flatMap(({ code }) =>
+    getExperiments(code).map((experiment, index) => ({
+      params: { lang: code, slug: experiment.slug },
+      props: { experiment, index },
+    })),
+  )
+}
+
+const { experiment, index } = Astro.props as {
+  experiment: ReturnType<typeof getExperiments>[number]
+  index: number
+}
+---
+
+<ExperimentPage experiment={experiment} index={index} />

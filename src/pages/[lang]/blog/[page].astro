@@ -1,0 +1,28 @@
+---
+import type { GetStaticPaths } from 'astro'
+import { getCollection } from 'astro:content'
+import { isListedPost, toBlogPostSummary } from '@terrazzo/blog'
+import BlogPage from '../../blog/[page].astro'
+import { LOCALE, LOCALES } from '@terrazzo/ui/i18n'
+
+export const getStaticPaths = (async ({ paginate }) => {
+  const paths = []
+  for (const { code } of LOCALES) {
+    if (code === LOCALE) continue
+    const posts = (
+      await getCollection(
+        'blog',
+        (post) => isListedPost(post) && post.data.lang === code,
+      )
+    )
+      .map((post) => toBlogPostSummary(post, code))
+      .sort((a, b) => b.pubDate.localeCompare(a.pubDate))
+    paths.push(...paginate(posts, { pageSize: 8, params: { lang: code } }))
+  }
+  return paths
+}) satisfies GetStaticPaths
+
+const { page } = Astro.props
+---
+
+<BlogPage page={page} />

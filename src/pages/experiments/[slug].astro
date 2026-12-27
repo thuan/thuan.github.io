@@ -1,33 +1,43 @@
 ---
-import { withBase } from '@terrazzo/ui'
+import { withLocale } from '@terrazzo/ui'
 import type { GetStaticPaths } from 'astro'
 import PageLayout from '../../layouts/PageLayout.astro'
-import { PAGES } from '../../config.ts'
-import { EXPERIMENTS } from '../../data/experiments.ts'
+import { getSiteCopy } from '../../config.ts'
+import { getExperiments } from '../../data/experiments.ts'
+import { getCopy, getLocale, LOCALE } from '@terrazzo/ui/i18n'
 
 export const getStaticPaths = (() =>
-  EXPERIMENTS.map((experiment, index) => ({
+  getExperiments(LOCALE).map((experiment, index) => ({
     params: { slug: experiment.slug },
     props: { experiment, index },
   }))) satisfies GetStaticPaths
 
 const { experiment, index } = Astro.props
+const locale = getLocale(Astro.currentLocale)
+const COPY = getCopy(locale)
+const PAGES = getSiteCopy(locale).pages
 const projectNumber = String(index + 1).padStart(2, '0')
 ---
 
 <PageLayout title={experiment.title} description={experiment.blurb}>
   <Fragment slot="header">
-    <nav aria-label="Breadcrumb" class="text-muted-foreground mb-4 text-sm">
+    <nav
+      aria-label={COPY.blog.breadcrumb}
+      class="text-muted-foreground mb-4 text-sm"
+    >
       <ol class="flex flex-wrap items-center gap-2">
         <li>
-          <a href={withBase('/')} class="hover:text-primary transition-colors">
-            Home
+          <a
+            href={withLocale('/', locale)}
+            class="hover:text-primary transition-colors"
+          >
+            {COPY.common.home}
           </a>
         </li>
         <li aria-hidden="true">›</li>
         <li>
           <a
-            href={withBase('/experiments/')}
+            href={withLocale('/experiments/', locale)}
             class="hover:text-primary transition-colors"
           >
             {PAGES.experiments.title}
@@ -64,7 +74,7 @@ const projectNumber = String(index + 1).padStart(2, '0')
           {projectNumber}
         </span>
         <p class="bento-label bento-wake bento-wake-label relative">
-          The overview
+          {COPY.portfolio.overview}
         </p>
         <p
           id="overview-heading"
@@ -75,7 +85,9 @@ const projectNumber = String(index + 1).padStart(2, '0')
       </section>
 
       <aside class="bento-tile group p-6 sm:p-8">
-        <p class="bento-label bento-wake bento-wake-label">Built for</p>
+        <p class="bento-label bento-wake bento-wake-label">
+          {COPY.portfolio.builtFor}
+        </p>
         <ul class="mt-5 space-y-3">
           {experiment.builtFor.map((audience, i) => (
             <li
@@ -88,7 +100,9 @@ const projectNumber = String(index + 1).padStart(2, '0')
         </ul>
         <a
           href={
-            experiment.external ? experiment.href : withBase(experiment.href)
+            experiment.external
+              ? experiment.href
+              : withLocale(experiment.href, locale)
           }
           target={experiment.external ? '_blank' : undefined}
           rel={experiment.external ? 'noopener noreferrer' : undefined}
@@ -106,7 +120,7 @@ const projectNumber = String(index + 1).padStart(2, '0')
     >
       <div class="grid gap-5 md:grid-cols-[10rem_minmax(0,1fr)] md:gap-10">
         <div>
-          <p class="bento-label">What I built</p>
+          <p class="bento-label">{COPY.portfolio.whatIBuilt}</p>
           <span
             class="text-primary mt-4 block font-mono text-sm"
             aria-hidden="true"
@@ -126,16 +140,16 @@ const projectNumber = String(index + 1).padStart(2, '0')
     <section class="mt-12 max-w-5xl" aria-labelledby="capabilities-heading">
       <div class="flex items-baseline justify-between gap-4">
         <div>
-          <p class="bento-label">In practice</p>
+          <p class="bento-label">{COPY.portfolio.inPractice}</p>
           <h2
             id="capabilities-heading"
             class="mt-2 text-2xl font-semibold tracking-tight"
           >
-            What you can do with it
+            {COPY.portfolio.capabilities}
           </h2>
         </div>
         <span class="text-muted-foreground font-mono text-xs">
-          {experiment.capabilities.length} capabilities
+          {COPY.portfolio.capabilityCount(experiment.capabilities.length)}
         </span>
       </div>
       <ol class="mt-6 grid gap-3 md:grid-cols-3">
@@ -154,13 +168,13 @@ const projectNumber = String(index + 1).padStart(2, '0')
 
     <nav
       class="mt-12 max-w-5xl border-t pt-6"
-      aria-label="Experiments navigation"
+      aria-label={COPY.portfolio.experimentsNavigation}
     >
       <a
-        href={withBase('/experiments/')}
+        href={withLocale('/experiments/', locale)}
         class="text-muted-foreground hover:text-foreground inline-flex items-center gap-2 text-sm transition-colors"
       >
-        <span aria-hidden="true">←</span> All experiments
+        <span aria-hidden="true">←</span> {COPY.common.allExperiments}
       </a>
     </nav>
   </div>

@@ -1,10 +1,12 @@
 ---
 import BentoTile from './BentoTile.astro'
+import { getCopy } from '@terrazzo/ui/i18n'
 import type { Featured } from '../types.ts'
 
 type Props = Featured
 
 const { name, description, tags, caption, href, external = false } = Astro.props
+const COPY = getCopy(Astro.currentLocale)
 ---
 
 <BentoTile
@@ -13,7 +15,7 @@ const { name, description, tags, caption, href, external = false } = Astro.props
   external={external}
   class="featured-tile order-3 col-span-1 sm:col-span-2 lg:col-span-7"
   delay={100}
-  label={`Featured project: ${name}${external ? ' (opens in a new tab)' : ''}`}
+  label={`${COPY.portfolio.featuredProject}: ${name}${external ? ` (${COPY.portfolio.opensNewTab})` : ''}`}
 >
   <div class="featured-layout">
     <div class="featured-copy">

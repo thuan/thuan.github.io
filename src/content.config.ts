@@ -16,7 +16,8 @@ const blog = defineCollection({
     updatedDate: z.coerce.date().optional(),
     /** Drafts show in the dev server only. */
     draft: z.boolean().default(false),
-    lang: z.string().default(SITE.lang),
+    lang: z.enum(['pt-BR', 'en', 'es']).default('pt-BR'),
+    slug: z.string().optional(),
     tags: z.array(z.string()).default([]),
     author: z.string().default(SITE.author),
     /** Image path or URL; replaces the generated share image and card cover. */

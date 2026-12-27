@@ -1,5 +1,6 @@
 ---
 import BentoTile from './BentoTile.astro'
+import { getCopy } from '@terrazzo/ui/i18n'
 
 interface Props {
   items: { title: string; kind: string }[]
@@ -8,12 +9,10 @@ interface Props {
   action?: string
 }
 
-const {
-  items,
-  href,
-  title = 'Experiments',
-  action = 'Browse experiments',
-} = Astro.props
+const { items, href } = Astro.props
+const COPY = getCopy(Astro.currentLocale)
+const title = Astro.props.title ?? COPY.portfolio.experiments
+const action = Astro.props.action ?? COPY.portfolio.exploreExperiments
 const accents = [
   'bg-primary/80',
   'bg-foreground/35',

@@ -18,6 +18,7 @@ import {
   type BlogPostSummary,
   type BlogSeries,
 } from './lib.ts'
+import { getCopy, LOCALE, type Locale } from '../ui/i18n.ts'
 
 export type BlogView = 'series' | 'category' | 'date'
 export type BlogLayout = 'list' | 'grid' | 'compact'
@@ -38,10 +39,11 @@ const cx = (...parts: Array<string | false | undefined>) =>
 export function buildLanes(
   posts: BlogPostSummary[],
   state: Pick<ExplorerState, 'view' | 'search' | 'tag'>,
+  locale: Locale = LOCALE,
 ): BlogLane[] {
   const filtered = filterPosts(posts, { search: state.search, tag: state.tag })
-  if (state.view === 'date') return buildDateLanes(filtered)
-  if (state.view === 'series') return buildSeriesLanes(filtered)
+  if (state.view === 'date') return buildDateLanes(filtered, locale)
+  if (state.view === 'series') return buildSeriesLanes(filtered, locale)
   return buildLabelLanes(filtered)
 }
 
@@ -53,16 +55,20 @@ function cover(post: BlogPostSummary): string {
   return `<div class="bg-muted mb-3 flex aspect-[16/9] w-full items-center justify-center rounded" aria-hidden="true"><span class="text-muted-foreground/40 font-mono text-4xl sm:text-5xl">${esc(monogram)}</span></div>`
 }
 
-const time = (iso: string, className = '') =>
-  `<time datetime="${esc(iso)}"${className ? ` class="${className}"` : ''}>${esc(formatPostDate(iso))}</time>`
+const time = (iso: string, locale = LOCALE, className = '') =>
+  `<time datetime="${esc(iso)}"${className ? ` class="${className}"` : ''}>${esc(formatPostDate(iso, locale))}</time>`
 
-export function renderPost(post: BlogPostSummary, layout: BlogLayout): string {
+export function renderPost(
+  post: BlogPostSummary,
+  layout: BlogLayout,
+  locale: Locale = LOCALE,
+): string {
   const href = esc(post.href)
   const title = esc(post.title)
 
   if (layout === 'compact') {
     return `<article class="border-border/40 group hover:border-foreground/15 grid grid-cols-[6.5rem_minmax(0,1fr)] items-baseline gap-3 border-b py-2.5 transition-colors last:border-b-0 sm:grid-cols-[7.5rem_minmax(0,1fr)]">
-      ${time(post.pubDate, 'text-muted-foreground font-mono text-xs tabular-nums')}
+      ${time(post.pubDate, locale, 'text-muted-foreground font-mono text-xs tabular-nums')}
       <h3 class="text-sm font-medium tracking-tight"><a href="${href}" class="group-hover:text-primary transition-colors">${title}</a></h3>
     </article>`
   }
@@ -71,26 +77,26 @@ export function renderPost(post: BlogPostSummary, layout: BlogLayout): string {
     const tag = post.tags[0]
     const updated =
       post.updatedDate && post.updatedDate !== post.pubDate
-        ? `<span>Updated ${esc(formatPostDate(post.updatedDate))}</span>`
+        ? `<span>${getCopy(locale).blog.updated} ${esc(formatPostDate(post.updatedDate, locale))}</span>`
         : ''
     return `<article class="border-border/60 group hover:border-foreground/18 border-b py-5 transition-colors last:border-b-0">
       <div class="text-muted-foreground mb-2 flex flex-wrap items-center gap-2 text-xs">
-        ${tag ? `<a href="${esc(tagHref(tag))}" class="hover:text-primary font-medium tracking-wide uppercase">${esc(tag)}</a>` : ''}
-        ${time(post.pubDate)}
+        ${tag ? `<a href="${esc(tagHref(tag, locale))}" class="hover:text-primary font-medium tracking-wide uppercase">${esc(tag)}</a>` : ''}
+        ${time(post.pubDate, locale)}
         <span aria-hidden="true">·</span>
-        <span>${esc(formatReadingTime(post.readingTime))}</span>
+        <span>${esc(formatReadingTime(post.readingTime, locale))}</span>
         ${updated}
       </div>
       <h3 class="text-lg font-semibold tracking-tight"><a href="${href}" class="group-hover:text-primary transition-colors">${title}</a></h3>
       <p class="text-muted-foreground mt-2 text-sm leading-relaxed">${esc(post.description)}</p>
-      <a href="${href}" class="bento-arrow text-primary mt-3 text-sm" tabindex="-1" aria-hidden="true">Read more <span>→</span></a>
+      <a href="${href}" class="bento-arrow text-primary mt-3 text-sm" tabindex="-1" aria-hidden="true">${getCopy(locale).blog.readMore} <span>→</span></a>
     </article>`
   }
 
   const tags = post.tags
     .map(
       (tag) =>
-        `<a href="${esc(tagHref(tag))}" class="bg-secondary text-secondary-foreground hover:bg-primary/10 hover:text-primary rounded-md px-2 py-0.5 text-[11px] transition-colors">${esc(tag)}</a>`,
+        `<a href="${esc(tagHref(tag, locale))}" class="bg-secondary text-secondary-foreground hover:bg-primary/10 hover:text-primary rounded-md px-2 py-0.5 text-[11px] transition-colors">${esc(tag)}</a>`,
     )
     .join('')
   return `<article class="bento-tile group flex h-full flex-col p-4">
@@ -98,22 +104,22 @@ export function renderPost(post: BlogPostSummary, layout: BlogLayout): string {
     <h3 class="text-base font-semibold tracking-tight"><a href="${href}" class="hover:text-primary transition-colors">${title}</a></h3>
     <p class="text-muted-foreground mt-2 line-clamp-2 text-sm leading-relaxed">${esc(post.description)}</p>
     <div class="text-muted-foreground mt-2 flex flex-wrap items-center gap-2 text-xs">
-      ${time(post.pubDate)}
+      ${time(post.pubDate, locale)}
       <span aria-hidden="true">·</span>
-      <span>${esc(formatReadingTime(post.readingTime))}</span>
+      <span>${esc(formatReadingTime(post.readingTime, locale))}</span>
     </div>
     ${tags ? `<div class="mt-3 flex flex-wrap gap-1.5">${tags}</div>` : ''}
   </article>`
 }
 
-function partRows(series: BlogSeries, dense: boolean): string {
+function partRows(series: BlogSeries, dense: boolean, locale: Locale): string {
   const rows = series.posts
     .map(
       (post) => `<li>
         <a href="${esc(post.href)}" class="${cx('group/part hover:bg-foreground/[0.03] -mx-2 flex items-baseline gap-3 rounded-md px-2 transition-colors', dense ? 'py-1.5' : 'py-2.5')}">
           <span class="text-muted-foreground w-6 shrink-0 font-mono text-xs tabular-nums">${formatPartIndex(post.series?.part ?? 0)}</span>
           <span class="${cx('min-w-0 flex-1 tracking-tight', dense ? 'text-sm' : 'text-sm sm:text-base')}"><span class="group-hover/part:text-primary font-medium transition-colors">${esc(seriesPartTitle(post))}</span></span>
-          <span class="text-muted-foreground hidden shrink-0 font-mono text-[11px] tabular-nums sm:inline">${esc(formatReadingTime(post.readingTime))}</span>
+          <span class="text-muted-foreground hidden shrink-0 font-mono text-[11px] tabular-nums sm:inline">${esc(formatReadingTime(post.readingTime, locale))}</span>
         </a>
       </li>`,
     )
@@ -125,13 +131,14 @@ export function renderSeries(
   series: BlogSeries,
   layout: BlogLayout,
   hideHeader = false,
+  locale: Locale = LOCALE,
 ): string {
   const visible = series.posts.length
   const total = series.totalParts
   const parts = esc(
     visible === total
-      ? `${total} part${total === 1 ? '' : 's'}`
-      : `${visible} of ${total} parts`,
+      ? getCopy(locale).blog.partCount(total)
+      : `${visible} ${getCopy(locale).blog.of} ${total} ${getCopy(locale).blog.partSuffix}`,
   )
   const title = `<a href="${esc(series.href)}" class="hover:text-primary transition-colors">${esc(series.title)}</a>`
   const description = series.description ? esc(series.description) : ''
@@ -140,7 +147,7 @@ export function renderSeries(
     const header = hideHeader
       ? ''
       : `<div class="mb-1.5 flex flex-wrap items-baseline gap-x-3"><h3 class="text-sm font-semibold tracking-tight">${title}</h3><span class="text-muted-foreground font-mono text-xs tabular-nums">${parts}</span></div>`
-    return `<article class="${cx('border-border/40 py-3', !hideHeader && 'border-b last:border-b-0')}">${header}${partRows(series, true)}</article>`
+    return `<article class="${cx('border-border/40 py-3', !hideHeader && 'border-b last:border-b-0')}">${header}${partRows(series, true, locale)}</article>`
   }
 
   if (layout === 'grid') {
@@ -149,21 +156,21 @@ export function renderSeries(
       : `<header class="mb-3">
           <h3 class="text-base font-semibold tracking-tight">${title}</h3>
           ${description ? `<p class="text-muted-foreground mt-1.5 line-clamp-2 text-sm leading-relaxed">${description}</p>` : ''}
-          <p class="text-muted-foreground mt-2 font-mono text-xs tabular-nums">${parts}<span aria-hidden="true"> · </span>${esc(formatReadingTime(series.readingTime))}</p>
+          <p class="text-muted-foreground mt-2 font-mono text-xs tabular-nums">${parts}<span aria-hidden="true"> · </span>${esc(formatReadingTime(series.readingTime, locale))}</p>
         </header>`
-    return `<article class="bento-tile flex h-full flex-col p-4 sm:col-span-2">${header}${partRows(series, true)}</article>`
+    return `<article class="bento-tile flex h-full flex-col p-4 sm:col-span-2">${header}${partRows(series, true, locale)}</article>`
   }
 
   const header = hideHeader
     ? ''
     : `<header class="mb-3">
-        <div class="text-muted-foreground mb-2 flex flex-wrap items-center gap-2 text-xs">${time(series.pubDate)}<span aria-hidden="true">·</span><span>${parts}</span></div>
+        <div class="text-muted-foreground mb-2 flex flex-wrap items-center gap-2 text-xs">${time(series.pubDate, locale)}<span aria-hidden="true">·</span><span>${parts}</span></div>
         <h3 class="text-lg font-semibold tracking-tight">${title}</h3>
         ${description ? `<p class="text-muted-foreground mt-2 text-sm leading-relaxed">${description}</p>` : ''}
       </header>`
   return `<article class="${cx('border-border/60 py-5', !hideHeader && 'border-b last:border-b-0')}">
     ${header}
-    <div class="${hideHeader ? '' : 'border-border/50 mt-4 border-t pt-2'}">${partRows(series, false)}</div>
+    <div class="${hideHeader ? '' : 'border-border/50 mt-4 border-t pt-2'}">${partRows(series, false, locale)}</div>
   </article>`
 }
 
@@ -171,6 +178,7 @@ export function renderLane(
   lane: BlogLane,
   layout: BlogLayout,
   catalog: BlogSeries[],
+  locale: Locale = LOCALE,
 ): string {
   const items = clubPosts(lane.posts, catalog)
   const seriesLane = lane.kind === 'series'
@@ -185,8 +193,8 @@ export function renderLane(
   const body = items
     .map((item) =>
       item.type === 'series'
-        ? renderSeries(item.series, layout, seriesLane)
-        : renderPost(item.post, layout),
+        ? renderSeries(item.series, layout, seriesLane, locale)
+        : renderPost(item.post, layout, locale),
     )
     .join('')
   const id = `lane-${esc(lane.key)}`
@@ -207,9 +215,10 @@ export function renderLanes(
   lanes: BlogLane[],
   layout: BlogLayout,
   catalog: BlogSeries[],
+  locale: Locale = LOCALE,
 ): string {
   if (lanes.length === 0) {
-    return '<p class="text-muted-foreground">No posts match these filters.</p>'
+    return `<p class="text-muted-foreground">${getCopy(locale).blog.noMatches}</p>`
   }
-  return lanes.map((lane) => renderLane(lane, layout, catalog)).join('')
+  return lanes.map((lane) => renderLane(lane, layout, catalog, locale)).join('')
 }

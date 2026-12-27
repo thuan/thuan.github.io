@@ -1,6 +1,7 @@
 ---
 /** Collapsible "On this page" list for narrow screens. */
 import { Icon } from '@terrazzo/ui'
+import { getCopy } from '../ui/i18n.ts'
 
 export type TocItem = { title: string; url: string; depth: number }
 
@@ -9,7 +10,7 @@ interface Props {
   label?: string
 }
 
-const { items, label = 'On this page' } = Astro.props
+const { items, label = getCopy(Astro.currentLocale).toc.label } = Astro.props
 ---
 
 {items.length > 0 && (

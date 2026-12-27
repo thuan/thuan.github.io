@@ -1,9 +1,19 @@
 ---
-import { withBase } from '@terrazzo/ui'
+import { withBase, withLocale } from '@terrazzo/ui'
 import { LocationMap, Shelf, StackFolders } from '@terrazzo/portfolio'
 import BaseLayout from '../layouts/BaseLayout.astro'
-import { PAGES } from '../config.ts'
-import { FOLDERS, INTRO, PLACES, SHELF } from '../data/about.ts'
+import { getSiteCopy } from '../config.ts'
+import { getAboutData } from '../data/about.ts'
+import { getCopy, getLocale } from '@terrazzo/ui/i18n'
+
+const locale = getLocale(Astro.currentLocale)
+const COPY = getCopy(locale)
+const PAGES = getSiteCopy(locale).pages
+const { INTRO, FOLDERS, PLACES, SHELF } = getAboutData(locale)
+const localizedShelf = SHELF.map((item) => ({
+  ...item,
+  href: item.external ? item.href : withLocale(item.href, locale),
+}))
 ---
 
 <BaseLayout title={PAGES.about.title} description={PAGES.about.description}>
@@ -44,9 +54,9 @@ import { FOLDERS, INTRO, PLACES, SHELF } from '../data/about.ts'
           </div>
 
           <p class="text-muted-foreground mt-10 font-mono text-[0.65rem] tracking-[0.14em] uppercase">
-            Explore my engineering focus on{' '}
+            {COPY.portfolio.aboutFocus}{' '}
             <a
-              href={withBase('/work/')}
+              href={withLocale('/work/', locale)}
               class="text-foreground underline-offset-4 hover:underline"
             >
               /work
@@ -65,7 +75,7 @@ import { FOLDERS, INTRO, PLACES, SHELF } from '../data/about.ts'
     </section>
 
     <section id="shelf" class="mx-auto w-full max-w-4xl px-5 py-16 sm:py-20">
-      <Shelf items={SHELF} />
+      <Shelf items={localizedShelf} />
     </section>
   </main>
 </BaseLayout>

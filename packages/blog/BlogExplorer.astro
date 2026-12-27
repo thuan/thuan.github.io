@@ -1,5 +1,5 @@
 ---
-import { withBase } from '@terrazzo/ui'
+import { withLocale } from '@terrazzo/ui'
 /**
  * Post index with grouping (series, category, date), three layouts, search and
  * tag chips. The initial state renders at build time; the <blog-explorer>
@@ -7,6 +7,7 @@ import { withBase } from '@terrazzo/ui'
  * (?view=, ?layout=, ?search=).
  */
 import { Icon, chipClass } from '@terrazzo/ui'
+import { getCopy, getLocale } from '@terrazzo/ui/i18n'
 import { buildSeriesCatalog, getAllTags, type BlogPostSummary } from './lib.ts'
 import { buildLanes, renderLanes, type BlogView } from './render.ts'
 
@@ -18,6 +19,8 @@ interface Props {
 }
 
 const { posts, initialTag, hideViewToggle = Boolean(initialTag) } = Astro.props
+const locale = getLocale(Astro.currentLocale)
+const COPY = getCopy(locale)
 
 const CHIP_LIMIT = 10
 const hasSeries = posts.some((post) => post.series)
@@ -28,23 +31,24 @@ const defaultView: BlogView = initialTag
     : 'category'
 const tags = initialTag ? [] : getAllTags(posts)
 const lanes = renderLanes(
-  buildLanes(posts, { view: defaultView, search: '', tag: initialTag }),
+  buildLanes(posts, { view: defaultView, search: '', tag: initialTag }, locale),
   'list',
   buildSeriesCatalog(posts),
+  locale,
 )
 
 const toggle =
   'inline-flex h-9 items-center gap-1.5 rounded-md px-3 text-sm font-medium transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none not-aria-pressed:hover:bg-accent not-aria-pressed:hover:text-accent-foreground aria-pressed:bg-background aria-pressed:text-foreground aria-pressed:shadow-sm'
 const group = 'border-border bg-muted/40 inline-flex rounded-md border p-0.5'
 const views = [
-  { value: 'series', label: 'Series' },
-  { value: 'category', label: 'Category' },
-  { value: 'date', label: 'Date' },
+  { value: 'series', label: COPY.blog.series },
+  { value: 'category', label: COPY.blog.category },
+  { value: 'date', label: COPY.blog.date },
 ]
 const layouts = [
-  { value: 'list', label: 'List', icon: 'list' },
-  { value: 'grid', label: 'Grid', icon: 'layout-grid' },
-  { value: 'compact', label: 'Compact', icon: 'rows' },
+  { value: 'list', label: COPY.blog.list, icon: 'list' },
+  { value: 'grid', label: COPY.blog.grid, icon: 'layout-grid' },
+  { value: 'compact', label: COPY.blog.compact, icon: 'rows' },
 ] as const
 ---
 
@@ -55,13 +59,13 @@ const layouts = [
   data-fixed-view={hideViewToggle ? '' : undefined}
 >
   {posts.length === 0 ? (
-    <p class="text-muted-foreground">No posts yet.</p>
+    <p class="text-muted-foreground">{COPY.blog.noPosts}</p>
   ) : (
     <>
       <div class="flex flex-col gap-4">
         <div class="flex flex-wrap items-center gap-2">
           {!hideViewToggle && (
-            <div role="group" aria-label="Group posts by" class={group}>
+            <div role="group" aria-label={COPY.blog.groupBy} class={group}>
               {views.map(({ value, label }) => (
                 <button
                   type="button"
@@ -74,7 +78,7 @@ const layouts = [
               ))}
             </div>
           )}
-          <div role="group" aria-label="Post layout" class={group}>
+          <div role="group" aria-label={COPY.blog.layout} class={group}>
             {layouts.map(({ value, label, icon }) => (
               <button
                 type="button"
@@ -90,14 +94,14 @@ const layouts = [
         </div>
 
         <label class="relative block">
-          <span class="sr-only">Search posts</span>
+          <span class="sr-only">{COPY.blog.searchPosts}</span>
           <Icon
             name="search"
             class="text-muted-foreground pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2"
           />
           <input
             type="search"
-            placeholder="Search"
+            placeholder={COPY.blog.search}
             data-search
             class="border-input bg-background ring-offset-background placeholder:text-muted-foreground focus-visible:ring-ring w-full rounded-md border py-2 pr-3 pl-9 text-sm focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
           />
@@ -108,7 +112,7 @@ const layouts = [
         <div
           class="flex flex-wrap gap-2"
           role="group"
-          aria-label="Filter by tag"
+          aria-label={COPY.blog.filterByTag}
         >
           {tags.map(({ tag, slug, count }, i) => (
             <button
@@ -140,11 +144,14 @@ const layouts = [
 
       {!initialTag && (
         <p class="text-muted-foreground text-sm" data-tag-note hidden>
-          Showing tag{' '}
-          <a href={withBase('/blog/')} class="text-primary hover:underline"></a>
+          {COPY.blog.showTag}{' '}
+          <a
+            href={withLocale('/blog/', locale)}
+            class="text-primary hover:underline"
+          ></a>
           .
           <button type="button" class="text-primary hover:underline" data-clear>
-            Clear filter
+            {COPY.blog.clearFilter}
           </button>
         </p>
       )}
@@ -160,6 +167,7 @@ const layouts = [
 
 <script>
   import { buildSeriesCatalog, tagHref, type BlogPostSummary } from './lib.ts'
+  import { getCopy, getLocale } from '@terrazzo/ui/i18n'
   import {
     buildLanes,
     renderLanes,
@@ -174,6 +182,8 @@ const layouts = [
 
   class BlogExplorer extends HTMLElement {
     connectedCallback() {
+      const locale = getLocale(document.documentElement.lang)
+      const COPY = getCopy(locale)
       const data = this.querySelector('[data-posts]')
       const lanes = this.querySelector<HTMLElement>('[data-lanes]')
       if (!data || !lanes) return
@@ -209,9 +219,10 @@ const layouts = [
 
       const render = () => {
         lanes.innerHTML = renderLanes(
-          buildLanes(posts, state),
+          buildLanes(posts, state, locale),
           state.layout,
           catalog,
+          locale,
         )
 
         for (const el of this.querySelectorAll<HTMLElement>('[data-view]'))
@@ -237,7 +248,7 @@ const layouts = [
           note.hidden = !state.tag
           const link = note.querySelector('a')
           if (link && state.tag) {
-            link.href = tagHref(state.tag)
+            link.href = tagHref(state.tag, locale)
             link.textContent = chip?.dataset.tagLabel ?? state.tag
           }
         }
@@ -272,7 +283,7 @@ const layouts = [
           const open = target.getAttribute('aria-expanded') !== 'true'
           target.setAttribute('aria-expanded', String(open))
           target.textContent = open
-            ? 'Show less'
+            ? COPY.blog.showLess
             : `+${this.querySelectorAll('[data-tag-chip]').length - CHIP_LIMIT}`
           this.querySelectorAll<HTMLElement>('[data-tag-chip]').forEach(
             (chip, i) => {

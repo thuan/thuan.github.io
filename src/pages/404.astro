@@ -1,13 +1,18 @@
 ---
-import { withBase } from '@terrazzo/ui'
+import { withBase, withLocale } from '@terrazzo/ui'
 import { Button } from '@terrazzo/ui'
 import BaseLayout from '../layouts/BaseLayout.astro'
-import { INTRO } from '../data/about.ts'
+import { getAboutData } from '../data/about.ts'
+import { getCopy, getLocale } from '@terrazzo/ui/i18n'
+
+const locale = getLocale(Astro.currentLocale)
+const COPY = getCopy(locale)
+const { INTRO } = getAboutData(locale)
 ---
 
 <BaseLayout
-  title="404 - Not Found"
-  description="This page was not found."
+  title={`404 - ${COPY.error.notFound}`}
+  description={COPY.error.notFoundDescription}
   noindex
 >
   <main class="flex min-h-[calc(100dvh-8rem)] w-full flex-auto items-center justify-center">
@@ -24,12 +29,12 @@ import { INTRO } from '../data/about.ts'
       </figure>
       <p class="text-muted-foreground font-mono text-sm tabular-nums">404</p>
       <h1 class="mt-2 text-4xl font-semibold tracking-tight lg:text-5xl">
-        Page not found
+        {COPY.error.notFound}
       </h1>
       <p class="text-muted-foreground mt-4 mb-6 max-w-[40ch] text-center leading-relaxed">
-        The link may be old, or the page moved. Head back home.
+        {COPY.error.notFoundDescription}
       </p>
-      <Button href={withBase('/')}>Go back home</Button>
+      <Button href={withLocale('/', locale)}>{COPY.error.goHome}</Button>
     </div>
   </main>
 </BaseLayout>

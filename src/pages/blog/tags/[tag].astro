@@ -1,5 +1,5 @@
 ---
-import { withBase } from '@terrazzo/ui'
+import { withLocale } from '@terrazzo/ui'
 import { getCollection } from 'astro:content'
 import {
   BlogExplorer,
@@ -9,11 +9,17 @@ import {
   toBlogPostSummary,
 } from '@terrazzo/blog'
 import PageLayout from '../../../layouts/PageLayout.astro'
-import { PAGES } from '../../../config.ts'
+import { getSiteCopy } from '../../../config.ts'
+import { getCopy, getLocale, LOCALE } from '@terrazzo/ui/i18n'
 
 export async function getStaticPaths() {
-  const posts = (await getCollection('blog', isListedPost))
-    .map(toBlogPostSummary)
+  const posts = (
+    await getCollection(
+      'blog',
+      (post) => isListedPost(post) && post.data.lang === LOCALE,
+    )
+  )
+    .map((post) => toBlogPostSummary(post, LOCALE))
     .sort((a, b) => b.pubDate.localeCompare(a.pubDate))
 
   return getAllTags(posts).map(({ tag, slug }) => ({
@@ -29,22 +35,36 @@ export async function getStaticPaths() {
 }
 
 const { tag, slug, posts } = Astro.props
-const description = `Posts about ${tag}`
+const locale = getLocale(Astro.currentLocale)
+const COPY = getCopy(locale)
+const PAGES = getSiteCopy(locale).pages
+const description =
+  locale === 'en'
+    ? `Articles about ${tag}`
+    : locale === 'es'
+      ? `Artículos sobre ${tag}`
+      : `Artigos sobre ${tag}`
 ---
 
 <PageLayout title={tag} description={description}>
   <Fragment slot="header">
-    <nav aria-label="Breadcrumb" class="text-muted-foreground mb-4 text-sm">
+    <nav
+      aria-label={COPY.blog.breadcrumb}
+      class="text-muted-foreground mb-4 text-sm"
+    >
       <ol class="flex flex-wrap items-center gap-2">
         <li>
-          <a href={withBase('/')} class="hover:text-primary transition-colors">
-            Home
+          <a
+            href={withLocale('/', locale)}
+            class="hover:text-primary transition-colors"
+          >
+            {COPY.common.home}
           </a>
         </li>
         <li aria-hidden="true">›</li>
         <li>
           <a
-            href={withBase('/blog/')}
+            href={withLocale('/blog/', locale)}
             class="hover:text-primary transition-colors"
           >
             {PAGES.blog.title}
