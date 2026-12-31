@@ -13,7 +13,6 @@ const localized = {
     nav: [
       { label: 'Sobre', href: '/about/' },
       { label: 'Experiência', href: '/work/' },
-      { label: 'Experimentos', href: '/experiments/' },
       { label: 'Blog', href: '/blog/' },
     ],
     pages: {
@@ -45,7 +44,6 @@ const localized = {
     nav: [
       { label: 'About', href: '/about/' },
       { label: 'Work', href: '/work/' },
-      { label: 'Experiments', href: '/experiments/' },
       { label: 'Blog', href: '/blog/' },
     ],
     pages: {
@@ -77,7 +75,6 @@ const localized = {
     nav: [
       { label: 'Acerca de', href: '/about/' },
       { label: 'Experiencia', href: '/work/' },
-      { label: 'Experimentos', href: '/experiments/' },
       { label: 'Blog', href: '/blog/' },
     ],
     pages: {
