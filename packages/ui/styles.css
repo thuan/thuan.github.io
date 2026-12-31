@@ -279,6 +279,13 @@
     border-radius: calc(var(--radius) - 4px);
   }
 
+  .prose img.retrospective-image {
+    display: block;
+    width: min(100%, 40rem);
+    height: auto;
+    margin-inline: auto;
+  }
+
   .prose :where(figcaption):not(:where(.not-prose, .not-prose *)) {
     margin-top: 0.85em;
     color: hsl(var(--muted-foreground));
