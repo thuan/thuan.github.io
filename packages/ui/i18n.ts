@@ -491,9 +491,9 @@ const es = {
 } as const
 
 export const LOCALES = [
-  { code: 'pt-BR', short: 'PT', label: 'Português (Brasil)' },
-  { code: 'en', short: 'EN', label: 'English' },
-  { code: 'es', short: 'ES', label: 'Español' },
+  { code: 'pt-BR', short: '🇧🇷', label: 'Português (Brasil)' },
+  { code: 'en', short: '🇺🇸', label: 'English' },
+  { code: 'es', short: '🇪🇸', label: 'Español' },
 ] as const
 
 export type Locale = (typeof LOCALES)[number]['code']
